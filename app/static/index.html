@@ -155,7 +155,7 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.7.0</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.8.0</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -417,7 +417,42 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
         <div class="field"><label>পুরোনো Password</label><input id="oldPass" type="password"></div>
         <div class="field"><label>নতুন Password</label><input id="newPass" type="password"></div>
         <button class="secondary" onclick="changePassword()">Password বদলান</button></div>
-      <div class="card"><h2>Data Import ও Backup</h2>
+      <div class="card"><h2>📥 Bulk Retailer লেনদেন Import</h2>
+<p class="muted">আগের লেনদেন একসাথে যুক্ত করুন। CSV ফরম্যাট (প্রথম লাইন শিরোনাম):<br>
+<code>retailer_name,date,type,amount,reference,narration</code><br>
+type হতে পারে: sale (বিক্রয়/বকেয়া বাড়বে), collection (আদায়), payment (পরিশোধ), return (ফেরত)</p>
+<div class="field"><label>CSV ফাইল বাছুন অথবা নিচে Paste করুন</label>
+<input type="file" id="bulkTxnFile" accept=".csv,.txt" onchange="readBulkFile(this,'bulkTxnText')"></div>
+<div class="field"><textarea id="bulkTxnText" rows="6" placeholder="retailer_name,date,type,amount,reference,narration&#10;Moon Star,2026-12-01,sale,50000,INV-101,আগের বিক্রয়&#10;Moon Star,2026-12-05,collection,20000,MR-55,আদায়"></textarea></div>
+<button onclick="importBulkTransactions()">লেনদেন Import করুন</button>
+<button class="secondary" onclick="downloadTxnTemplate()">⬇ Template CSV</button>
+<div id="bulkTxnResult"></div></div>
+<div class="card"><h2>📱 IMEI Stock যুক্ত করুন (Scan / Manual)</h2>
+<p class="muted">যতটা IMEI দেবেন ঠিক ততটাই Stock-এ Available দেখাবে। ১৫ ডিজিট যাচাই, Duplicate ও আগের IMEI ধরা পড়বে।</p>
+<div class="three">
+<div class="field"><label>Brand</label><input id="imeiBrand" placeholder="Tecno"></div>
+<div class="field"><label>Model / Product</label><input id="imeiModel" placeholder="Spark 30C"></div>
+<div class="field"><label>Branch</label><select id="imeiBranch"></select></div>
+<div class="field"><label>ক্রয়মূল্য</label><input id="imeiCost" type="number" min="0"></div>
+<div class="field"><label>বিক্রয়মূল্য</label><input id="imeiSell" type="number" min="0"></div>
+</div>
+<div class="field"><label>IMEI তালিকা (প্রতি লাইনে একটা, Scan করলেও হবে)</label>
+<textarea id="imeiList" rows="6" oninput="countImei()" placeholder="356789101234563&#10;356789101234571"></textarea></div>
+<p class="muted" id="imeiCount">০টি IMEI</p>
+<div class="row"><button type="button" class="secondary" onclick="startScan('imeiList','multi')">📷 Camera Scan</button>
+<button onclick="saveBulkImei()">Stock-এ যুক্ত করুন</button></div>
+<div id="imeiResult"></div></div>
+<div class="card"><h2>🧑‍💼 SR-কে IMEI দেওয়া / ফেরত</h2>
+<div class="three">
+<div class="field"><label>SR-এর নাম</label><input id="srName" placeholder="SR নাম"></div>
+<div class="field"><label>কাজ</label><select id="srAction"><option value="issue">SR-কে দেওয়া</option><option value="return">SR থেকে ফেরত</option></select></div>
+</div>
+<div class="field"><label>IMEI তালিকা (প্রতি লাইনে একটা)</label>
+<textarea id="srImeiList" rows="5"></textarea></div>
+<div class="row"><button type="button" class="secondary" onclick="startScan('srImeiList','multi')">📷 Camera Scan</button>
+<button onclick="saveSrIssue()">সংরক্ষণ করুন</button></div>
+<div id="srResult"></div></div>
+<div class="card"><h2>Data Import ও Backup</h2>
         <p class="muted">Party Import CSV শিরোনাম: type,name,mobile,address,area,credit_limit,opening_balance<br>
         IMEI Stock CSV শিরোনাম: imei1,imei2,variant_id,branch_id,cost_price</p>
         <div class="field"><label>Import-এর ধরন</label><select id="impKind"><option value="parties">Party (Dealer/Supplier/Customer)</option><option value="imei-stock">IMEI Opening Stock</option></select></div>
@@ -1199,6 +1234,61 @@ function setPageTab(pageId,tab,btn){
 }
 const _showPage2=showPage;
 showPage=function(id,title){_showPage2(id,title);if(TAB_PAGES.includes(id))setTimeout(()=>tabifyPage(id),60);};
+
+
+// ---- Bulk transactions / IMEI / SR ----
+function readBulkFile(input,target){
+  const f=input.files[0];if(!f)return;
+  f.text().then(t=>{$(target).value=t;toast('ফাইল পড়া হয়েছে')});
+}
+function parseCsv(text){
+  const lines=text.trim().split(/\r?\n/).filter(Boolean);
+  const head=lines[0].split(',').map(x=>x.trim());
+  return lines.slice(1).map(line=>{
+    const vals=line.split(',').map(x=>x.trim());const o={};
+    head.forEach((h,i)=>o[h]=vals[i]||'');return o;
+  });
+}
+async function importBulkTransactions(){
+  const rows=parseCsv($('bulkTxnText').value);
+  if(!rows.length){toast('আগে CSV দিন');return}
+  try{const r=await api('/api/bulk/transactions',{method:'POST',body:JSON.stringify({rows})});
+    $('bulkTxnResult').innerHTML=`<p>✅ <b>${r.imported}</b>টি লেনদেন যুক্ত হয়েছে`+
+      (r.errors.length?`, ⚠️ ${r.errors.length}টি Error: `+r.errors.map(e=>`লাইন ${e.row}: ${e.error}`).join('; '):'')+'</p>';
+    loadDashboard();
+  }catch(e){toast(e.message)}
+}
+function downloadTxnTemplate(){
+  const csv='retailer_name,date,type,amount,reference,narration\nMoon Star,2026-12-01,sale,50000,INV-101,আগের বিক্রয়\nMoon Star,2026-12-05,collection,20000,MR-55,আদায়\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download='retailer-transactions-template.csv';a.click();
+}
+function countImei(){
+  const list=$('imeiList').value.split(/\s+/).filter(Boolean);
+  const valid=list.filter(x=>/^\d{15}$/.test(x)).length;
+  $('imeiCount').textContent=`${list.length}টি IMEI, সঠিক ${valid}টি, ভুল ${list.length-valid}টি`;
+}
+async function saveBulkImei(){
+  const imeis=$('imeiList').value.split(/\s+/).filter(Boolean);
+  if(!imeis.length){toast('IMEI দিন');return}
+  try{const r=await api('/api/bulk/imei-stock',{method:'POST',body:JSON.stringify({
+    brand:$('imeiBrand').value,model:$('imeiModel').value,branch_id:Number($('imeiBranch').value||1),
+    cost_price:Number($('imeiCost').value||0),selling_price:Number($('imeiSell').value||0),imeis})});
+    $('imeiResult').innerHTML=`<p>✅ <b>${r.added}</b>টি IMEI Stock-এ যুক্ত হয়েছে। এই Model-এ এখন Available: <b>${r.available_stock}</b>টি`+
+      (r.errors.length?`<br>⚠️ বাদ গেছে ${r.errors.length}টি: `+r.errors.map(e=>e.imei+' ('+e.error+')').join('; '):'')+'</p>';
+    if(r.added)$('imeiList').value='';countImei();loadDashboard();refresh();
+  }catch(e){toast(e.message)}
+}
+async function saveSrIssue(){
+  const imeis=$('srImeiList').value.split(/\s+/).filter(Boolean);
+  if(!imeis.length){toast('IMEI দিন');return}
+  try{const r=await api('/api/sr-issue',{method:'POST',body:JSON.stringify({
+    sr_name:$('srName').value,action:$('srAction').value,imeis})});
+    $('srResult').innerHTML=`<p>✅ <b>${r.done}</b>টি IMEI ${$('srAction').value==='issue'?'SR-কে দেওয়া হয়েছে':'ফেরত এসেছে'}`+
+      (r.errors.length?`<br>⚠️ ${r.errors.length}টি হয়নি: `+r.errors.map(e=>e.imei+' ('+e.error+')').join('; '):'')+'</p>';
+    if(r.done)$('srImeiList').value='';
+  }catch(e){toast(e.message)}
+}
 
 // ---- Drilldown (360°) ----
 let drillStack=[],drillCurrent=null;

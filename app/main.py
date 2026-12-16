@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.7.0")
+app = FastAPI(title="Mobile Dealer ERP", version="1.8.0")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -681,7 +681,7 @@ def do_sale(con, user, d):
         imei = str(i.get("imei1", "")).strip()
         unit = one(con.execute("SELECT * FROM imei_units WHERE imei1=?", (imei,)))
         if not unit: raise ValueError(f"IMEI {imei} স্টকে পাওয়া যায়নি")
-        if unit["status"] != "in_stock": raise ValueError(f"IMEI {imei} বিক্রির জন্য পাওয়া যাচ্ছে না ({unit['status']})")
+        if unit["status"] not in ("in_stock","sr_issued"): raise ValueError(f"IMEI {imei} বিক্রির জন্য পাওয়া যাচ্ছে না ({unit['status']})")
         units.append((unit, money(i.get("sale_price"))))
     check_not_locked(con, d.get("date") or date.today().isoformat())
     gross = money(sum(p for _, p in units))
@@ -3187,3 +3187,137 @@ def crud_delete(table: str, row_id: int, user=Depends(current_user)):
             con.close(); raise HTTPException(400, "এই তথ্যের সঙ্গে লেনদেন জড়িত, Delete করা যাবে না")
     audit(con, user, "delete", table, row_id, ""); con.commit(); con.close()
     return {"ok": True}
+
+
+# ---------- Bulk retailer transactions + IMEI stock + SR issue ----------
+def _ensure_sr_col(con):
+    cols = [r["name"] for r in rows(con.execute("PRAGMA table_info(imei_units)"))]
+    if "sr_name" not in cols:
+        try:
+            con.execute("ALTER TABLE imei_units ADD COLUMN sr_name TEXT DEFAULT ''")
+        except Exception:
+            pass
+
+
+@app.post("/api/bulk/transactions")
+async def bulk_transactions(request: Request, user=Depends(current_user)):
+    """Rows: retailer_name,date,type(sale|collection|payment|return),amount,reference,narration"""
+    d = await request.json(); con = db()
+    done, errors = 0, []
+    cash = one(con.execute("SELECT id FROM ledgers WHERE code='101'"))
+    sales_led = one(con.execute("SELECT id FROM ledgers WHERE code='401'")) or cash
+    for i, r in enumerate(d.get("rows", []), 1):
+        try:
+            name = str(r.get("retailer_name") or "").strip()
+            amt = money(r.get("amount")); typ = str(r.get("type") or "").strip().lower()
+            dt = str(r.get("date") or date.today().isoformat())[:10]
+            if not name or amt <= 0 or typ not in ("sale", "collection", "payment", "return"):
+                raise ValueError("নাম/পরিমাণ/ধরন ঠিক নেই")
+            party = one(con.execute(
+                "SELECT * FROM parties WHERE lower(name)=lower(?) AND is_active=1 ORDER BY id LIMIT 1", (name,)))
+            if not party:
+                cur = con.execute(
+                    "INSERT INTO parties(type,name,mobile,address,credit_limit,opening_balance) VALUES('dealer',?,?,?,?,0)",
+                    (name, r.get("phone", ""), r.get("address", ""), money(r.get("credit_limit"))))
+                party = one(con.execute("SELECT * FROM parties WHERE id=?", (cur.lastrowid,)))
+                ensure_party_ledger(con, party)
+                party = one(con.execute("SELECT * FROM parties WHERE id=?", (party["id"],)))
+            pled = party.get("ledger_id")
+            if not pled:
+                ensure_party_ledger(con, party)
+                pled = one(con.execute("SELECT ledger_id FROM parties WHERE id=?", (party["id"],)))["ledger_id"]
+            ref = str(r.get("reference") or f"BULK-{i}")
+            narr = str(r.get("narration") or f"Bulk {typ} {ref}")
+            if typ == "sale":
+                lines = [(pled, amt, 0), (sales_led["id"], 0, amt)]
+            elif typ == "collection":
+                lines = [(cash["id"], amt, 0), (pled, 0, amt)]
+            elif typ == "payment":
+                lines = [(pled, amt, 0), (cash["id"], 0, amt)]
+            else:  # return
+                lines = [(sales_led["id"], amt, 0), (pled, 0, amt)]
+            post_journal(con, user, dt, f"bulk_{typ}", "bulk_transaction", ref, narr, lines)
+            done += 1
+        except Exception as e:
+            errors.append({"row": i, "error": str(e)})
+    con.commit(); con.close()
+    return {"ok": True, "imported": done, "errors": errors}
+
+
+@app.post("/api/bulk/imei-stock")
+async def bulk_imei_stock(request: Request, user=Depends(current_user)):
+    """{product_name, model, brand, cost_price, selling_price, branch_id, imeis:[...]}"""
+    d = await request.json(); con = db(); _ensure_sr_col(con)
+    imeis = [str(x).strip() for x in d.get("imeis", []) if str(x).strip()]
+    errors, added = [], 0
+    seen = set()
+    brand_name = str(d.get("brand") or "General").strip()
+    model_name = str(d.get("model") or d.get("product_name") or "").strip()
+    if not model_name:
+        con.close(); raise HTTPException(400, "Model/Product নাম দিতে হবে")
+    con.execute("INSERT OR IGNORE INTO brands(name) VALUES(?)", (brand_name,))
+    brand = one(con.execute("SELECT * FROM brands WHERE name=?", (brand_name,)))
+    model = one(con.execute("SELECT * FROM models WHERE brand_id=? AND lower(name)=lower(?)",
+                            (brand["id"], model_name)))
+    if not model:
+        cur = con.execute("INSERT INTO models(brand_id,name,warranty_months) VALUES(?,?,12)",
+                          (brand["id"], model_name))
+        model = one(con.execute("SELECT * FROM models WHERE id=?", (cur.lastrowid,)))
+    variant = one(con.execute("SELECT * FROM variants WHERE model_id=? ORDER BY id LIMIT 1", (model["id"],)))
+    if not variant:
+        cur = con.execute(
+            "INSERT INTO variants(model_id,color,ram,rom,purchase_price,dealer_price,retail_price) VALUES(?,'','','',?,?,?)",
+            (model["id"], money(d.get("cost_price")), money(d.get("selling_price")), money(d.get("selling_price"))))
+        variant = one(con.execute("SELECT * FROM variants WHERE id=?", (cur.lastrowid,)))
+    branch_id = int(d.get("branch_id") or 1)
+    for imei in imeis:
+        if not re.fullmatch(r"\d{15}", imei):
+            errors.append({"imei": imei, "error": "IMEI ১৫ ডিজিটের হতে হবে"}); continue
+        if imei in seen:
+            errors.append({"imei": imei, "error": "একই IMEI দুইবার দেওয়া হয়েছে"}); continue
+        seen.add(imei)
+        if one(con.execute("SELECT id FROM imei_units WHERE imei1=?", (imei,))):
+            errors.append({"imei": imei, "error": "IMEI আগেই Stock-এ আছে"}); continue
+        cur = con.execute(
+            """INSERT INTO imei_units(imei1,variant_id,branch_id,cost_price,sale_price,status,created_at,updated_at)
+               VALUES(?,?,?,?,?,'in_stock',?,?)""",
+            (imei, variant["id"], branch_id, money(d.get("cost_price")), money(d.get("selling_price")), now(), now()))
+        con.execute("INSERT INTO stock_movements(imei_unit_id,branch_id,type,ref_type,date,narration) VALUES(?,?,'in','bulk_imei',?,?)",
+                    (cur.lastrowid, branch_id, date.today().isoformat(), "Bulk IMEI stock"))
+        added += 1
+    con.commit()
+    available = con.execute(
+        "SELECT COUNT(*) c FROM imei_units WHERE variant_id=? AND status='in_stock'", (variant["id"],)).fetchone()
+    con.close()
+    return {"ok": True, "added": added, "errors": errors,
+            "available_stock": available["c"] if isinstance(available, dict) else available[0]}
+
+
+@app.post("/api/sr-issue")
+async def sr_issue(request: Request, user=Depends(current_user)):
+    """{sr_name, imeis:[...], action: issue|return}"""
+    d = await request.json(); con = db(); _ensure_sr_col(con)
+    sr = str(d.get("sr_name") or "").strip()
+    action = str(d.get("action") or "issue")
+    if not sr:
+        con.close(); raise HTTPException(400, "SR-এর নাম দিতে হবে")
+    done, errors = 0, []
+    for imei in [str(x).strip() for x in d.get("imeis", []) if str(x).strip()]:
+        unit = one(con.execute("SELECT * FROM imei_units WHERE imei1=?", (imei,)))
+        if not unit:
+            errors.append({"imei": imei, "error": "IMEI Stock-এ নেই"}); continue
+        if action == "issue":
+            if unit["status"] != "in_stock":
+                errors.append({"imei": imei, "error": f"অবস্থা {unit['status']}, SR-কে দেওয়া যাবে না"}); continue
+            con.execute("UPDATE imei_units SET status='sr_issued',sr_name=?,updated_at=? WHERE id=?",
+                        (sr, now(), unit["id"]))
+        else:
+            if unit["status"] != "sr_issued":
+                errors.append({"imei": imei, "error": "এই IMEI SR-এর কাছে নেই"}); continue
+            con.execute("UPDATE imei_units SET status='in_stock',sr_name='',updated_at=? WHERE id=?",
+                        (now(), unit["id"]))
+        con.execute("INSERT INTO stock_movements(imei_unit_id,branch_id,type,ref_type,date,narration) VALUES(?,?,?,?,?,?)",
+                    (unit["id"], unit["branch_id"], f"sr_{action}", "sr", date.today().isoformat(), sr))
+        done += 1
+    con.commit(); con.close()
+    return {"ok": True, "done": done, "errors": errors}
