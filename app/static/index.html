@@ -130,11 +130,24 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
 .dash-card .dash-go{font-size:clamp(11px,1.2vw,13px);white-space:normal;overflow-wrap:anywhere;margin-top:auto}
 @media(max-width:720px){#dashCards{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}}
 @media(max-width:380px){#dashCards{grid-template-columns:1fr 1fr;gap:8px}.dash-card{padding:12px}}
+
+.topmenu{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;background:#e8f3ec;border:1px solid #cfe3d5;border-radius:14px;padding:8px}
+.topmenu button{flex:1 1 110px;background:#fff;color:#0b3d22;border:1px solid #b9d4c2;font-weight:800;font-size:16px;padding:12px 8px;border-radius:10px}
+.topmenu button:hover{background:#0b6b3a;color:#fff}
+.module-menu-box{max-width:860px;width:96vw;max-height:92vh;overflow:auto;text-align:left;background:linear-gradient(135deg,#07332a,#0e7490);color:#fff}
+.module-menu-box h2{color:#fff}
+.module-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.module-col h3{color:#a7f3d0;text-align:center;font-style:italic;margin:4px 0 10px}
+.module-col{display:flex;flex-direction:column;gap:6px}
+.module-col button,.tools-list button{background:#f1f5f2;color:#123524;font-weight:700;padding:10px;border-radius:8px;border:1px solid #cbd5cf}
+.module-col button:hover,.tools-list button:hover{background:#bbf7d0}
+.tools-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+@media(max-width:720px){.module-cols{grid-template-columns:1fr}.topmenu button{flex:1 1 30%;font-size:14px}}
 </style>
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.5.1</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.6.0</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -159,7 +172,21 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
   <div class="row"><span id="netBadge" class="badge">Online</span><span id="queueBadge" class="badge warn">Offline Queue: 0</span>
   <button class="secondary" onclick="syncQueue()">Sync করুন</button><button class="secondary" onclick="toggleShortcuts()">⌨ Shortcut (F1)</button><button class="secondary" onclick="logout()">Logout</button><button class="danger" id="shutdownBtn" style="display:none" onclick="shutdownSoftware()">⏻ Software বন্ধ করুন</button></div></div>
 
-  <section id="page-dashboard" class="page active">
+  <div class="topmenu" id="topMenu">
+    <button onclick="openModuleMenu('sales')">🧾 Sales</button>
+    <button onclick="openModuleMenu('purchases')">🛒 Purchases</button>
+    <button onclick="openModuleMenu('stock')">📦 Stock</button>
+    <button onclick="openModuleMenu('accounts')">🏦 Accounts</button>
+    <button onclick="openModuleMenu('tools')">🛠️ Tools</button>
+    <button onclick="toggleShortcuts()">📚 Help</button>
+    <button onclick="logout()">⏻ Exit</button>
+  </div>
+  <div class="scan-modal" id="moduleMenuModal"><div class="scan-box module-menu-box">
+    <div class="row" style="justify-content:space-between"><h2 id="moduleMenuTitle" style="margin:0">Menu</h2>
+    <button class="danger" onclick="closeModuleMenu()">✕</button></div>
+    <div id="moduleMenuBody" style="margin-top:14px"></div>
+  </div></div>
+<section id="page-dashboard" class="page active">
     <div class="grid" id="dashCards"></div>
     <div class="two" style="margin-top:16px">
       <div class="card"><h2>Brand অনুযায়ী স্টক</h2><div id="brandStock"></div></div>
@@ -1037,6 +1064,92 @@ async function crudDelete(table,id,refreshFn){
   try{await api(`/api/crud/${table}/${id}`,{method:'DELETE'});
     toast('Delete হয়েছে ✓');if(window[refreshFn])await window[refreshFn]();else await refresh();
   }catch(e){toast(e.message)}
+}
+
+
+// ---- Troyee-style top module menus ----
+const moduleMenus={
+ sales:{title:'Sales Menu',cols:{
+  Master:[['Groups','detail','Configuration Master'],['Customer','master'],['Sales Rep','more','SR Target'],
+    ['Voucher Types','detail','Configuration Master'],['Payment Terms','detail','Configuration Master'],
+    ['Price Level','advanced','Price List'],['Sales Price','advanced','Price List'],
+    ['Gift Item','detail','Configuration Master'],['Bonus','detail','Configuration Master'],
+    ['Billwise Template','detail','Bill-wise']],
+  Transactions:[['Quotation','advanced','Quotation'],['Sales Order','advanced','Quotation'],
+    ['Receipt Voucher','money','Collection'],['Delivery Order','advanced','Quotation'],
+    ['Sales Challan','sale'],['Sales Invoice','sale'],['Sales Return','stock','Return']],
+  Reports:[['Customer List','master'],['Voucher Reports','reportcenter'],['Receivables','reports'],
+    ['Sales Register','reports'],['Return Register','reportcenter'],['Sales Price List','advanced','Price List'],
+    ['Productwise Analysis','advanced','বিশ্লেষণ'],['Sales Commission','more','SR Target'],
+    ['Payment Schedule','advanced','EMI'],['Misc','reportcenter']]}},
+ purchases:{title:'Purchases Menu',cols:{
+  Master:[['Groups','detail','Configuration Master'],['Suppliers','master'],
+    ['Voucher Types','detail','Configuration Master']],
+  Transactions:[['Purchase Requisition','advanced','Quotation'],['Purchase Order','advanced','Quotation'],
+    ['Payment Voucher','money','Expense'],['Receive Inventory','purchase'],['Purchase Invoice','purchase'],
+    ['Cost Appropriation','detail','Landed'],['Purchase Return','stock','Return']],
+  Reports:[['Suppliers List','master'],['Voucher Reports','reportcenter'],['Payables','reports'],
+    ['Purchase Register','reports'],['Return Register','reportcenter'],
+    ['Component Price List','advanced','Price List'],['Productwise Analysis','advanced','বিশ্লেষণ'],
+    ['Misc','reportcenter']]}},
+ stock:{title:'Stock Menu',cols:{
+  Master:[['Groups','detail','Configuration Master'],['Products / Items','products'],
+    ['Brand / Model / Variant','master'],['Units','detail','Configuration Master'],
+    ['Godown / Branch','master'],['Price List','advanced','Price List']],
+  Transactions:[['Stock Entry (Purchase)','purchase'],['Sales / POS','sale'],
+    ['Stock Transfer','stock','Transfer'],['Return','stock','Return'],
+    ['Damage / Lost / Adjustment','advanced','Damage'],['Physical Stock','detail','Stock বিস্তারিত']],
+  Reports:[['Current Stock','stock'],['IMEI তালিকা','stock'],['Low Stock','stock'],
+    ['Stock Ageing','advanced','Ageing'],['Stock Movement','detail','Stock বিস্তারিত'],
+    ['Productwise Analysis','advanced','বিশ্লেষণ'],['Misc','reportcenter']]}},
+ accounts:{title:'Accounts Menu',cols:{
+  Master:[['Groups','accounts'],['Ledgers','accounts'],['Voucher Types','detail','Configuration Master'],
+    ['Currencies','detail','Multi-Currency'],['Cost Categories','detail','Configuration Master'],
+    ['Cost Centres','detail','Cost Allocation'],['Fixed Assets','advanced','Fixed Asset'],
+    ['Budget','advanced','Budget'],['Interest Calculation','advanced','বিশ্লেষণ'],
+    ['Cheque Management','more','Cheque']],
+  Transactions:[['Payment','money','Expense'],['Receipt','money','Collection'],
+    ['Journal','accounts','Manual Journal'],['Contra','money','Contra'],
+    ['Bank Reconciliation','advanced','Bank Reconciliation'],['Daily Ledger','ledger']],
+  Reports:[['Account Books','accounts'],['Trial Balance','accounts','Trial Balance'],
+    ['Receipt & Payment','detail','আর্থিক'],['Final Accounts','accounts','Profit'],
+    ['BRS Report','advanced','Bank Reconciliation'],['Post Dated Cheque','more','Cheque'],
+    ['Cost Centres Report','detail','Cost Allocation'],['Fixed Assets Report','advanced','Fixed Asset'],
+    ['Budget Variance','advanced','Budget'],['Interest Report','advanced','বিশ্লেষণ'],
+    ['MIS Report','reportcenter']]}},
+ tools:{title:'Tools',list:[
+   ['Select Company','detail','Company Install'],['Edit Company','detail','Company Install'],
+   ['Split Company','detail','Company Install'],['Lock Data','advanced','Day Close'],
+   ['Dashboard','dashboard'],['Hot Key List','__help'],['Calculator','detail','Calculator'],
+   ['Users','more','User'],['Change Password','settings'],['Refresh','__refresh'],
+   ['Options','settings'],['Audit','detail','Voucher List'],['Find Transaction','reports'],
+   ['Backup','settings'],['Restore','more','Backup'],['Import','more','Import'],
+   ['Export / CSV','reports'],['Report Center (324)','reportcenter'],['Settings','settings']]}
+};
+function openModuleMenu(key){
+  const m=moduleMenus[key];if(!m)return;
+  $('moduleMenuTitle').textContent=m.title;
+  if(m.list){
+    $('moduleMenuBody').innerHTML='<div class="tools-list">'+m.list.map(x=>
+      `<button onclick="moduleGo('${x[1]}','${x[2]||''}')">${x[0]}</button>`).join('')+'</div>';
+  }else{
+    $('moduleMenuBody').innerHTML='<div class="module-cols">'+Object.entries(m.cols).map(([col,items])=>
+      `<div class="module-col"><h3>${col}</h3>`+items.map(x=>
+      `<button onclick="moduleGo('${x[1]}','${x[2]||''}')">${x[0]}</button>`).join('')+'</div>').join('')+'</div>';
+  }
+  $('moduleMenuModal').style.display='grid';
+}
+function closeModuleMenu(){$('moduleMenuModal').style.display='none'}
+function moduleGo(page,heading){
+  closeModuleMenu();
+  if(page==='__help'){toggleShortcuts();return}
+  if(page==='__refresh'){refresh();toast('Refresh হয়েছে');return}
+  const titles={dashboard:'Dashboard',master:'Master Data',purchase:'Purchase',sale:'Sales / POS',
+    stock:'Stock ও IMEI',products:'প্রোডাক্ট তালিকা',money:'Collection ও খরচ',ledger:'Daily Ledger',
+    reports:'Reports',accounts:'Accounts ও Payroll',more:'আরও সুবিধা',advanced:'Advanced সুবিধা',
+    detail:'বিস্তারিত Feature',reportcenter:'Report Center (324)',features:'আরও Feature',
+    sync:'Offline Sync',settings:'Settings'};
+  dashGo(page,titles[page]||page,null,heading||null);
 }
 
 // ---- Drilldown (360°) ----
