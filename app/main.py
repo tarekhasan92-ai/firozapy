@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.6.0")
+app = FastAPI(title="Mobile Dealer ERP", version="1.6.1")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -2952,8 +2952,26 @@ def drill_voucher(voucher_id: int, user=Depends(current_user)):
         """SELECT jl.ledger_id,l.code,l.name ledger,jl.debit,jl.credit
            FROM journal_lines jl JOIN ledgers l ON l.id=jl.ledger_id
            WHERE jl.voucher_id=? ORDER BY jl.debit DESC""", (voucher_id,)))
+    # মূল Document (Invoice/আদায়/পরিশোধ) যেখান থেকে এই Voucher তৈরি
+    source = None
+    rt, rid = v.get("ref_type"), v.get("ref_id")
+    if rid:
+        if rt == "sale":
+            r = one(con.execute("SELECT id,invoice_no FROM sales WHERE id=?", (rid,)))
+            if r: source = {"kind": "sale", "id": r["id"], "label": "🧾 Sales Invoice " + str(r["invoice_no"])}
+        elif rt == "purchase":
+            r = one(con.execute("SELECT id,invoice_no FROM purchases WHERE id=?", (rid,)))
+            if r: source = {"kind": "purchase", "id": r["id"], "label": "🛒 Purchase Invoice " + str(r["invoice_no"])}
+        elif rt == "collection":
+            r = one(con.execute("SELECT id FROM collections WHERE id=?", (rid,)))
+            if r: source = {"kind": "collection", "id": r["id"], "label": "💵 আদায়ের রসিদ (Money Receipt)"}
+        elif rt == "payment":
+            r = one(con.execute("SELECT id FROM payments WHERE id=?", (rid,)))
+            if r: source = {"kind": "payment", "id": r["id"], "label": "🧾 পরিশোধ/খরচ Voucher"}
+    prev_v = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE id<? ORDER BY id DESC LIMIT 1", (voucher_id,)))
+    next_v = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE id>? ORDER BY id LIMIT 1", (voucher_id,)))
     con.close()
-    return {"voucher": v, "lines": lines,
+    return {"voucher": v, "lines": lines, "source": source, "prev": prev_v, "next": next_v,
             "total_debit": money(sum(money(x["debit"]) for x in lines)),
             "total_credit": money(sum(money(x["credit"]) for x in lines))}
 
@@ -3015,7 +3033,9 @@ def drill_sale(sale_id: int, user=Depends(current_user)):
         JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
         JOIN brands b ON b.id=m.brand_id WHERE i.sale_id=?""", (sale_id,)))
     voucher = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE ref_type='sale' AND ref_id=? ORDER BY id LIMIT 1", (sale_id,)))
-    con.close(); return {"sale": sale, "items": items, "voucher": voucher}
+    prev_s = one(con.execute("SELECT id,invoice_no FROM sales WHERE id<? ORDER BY id DESC LIMIT 1", (sale_id,)))
+    next_s = one(con.execute("SELECT id,invoice_no FROM sales WHERE id>? ORDER BY id LIMIT 1", (sale_id,)))
+    con.close(); return {"sale": sale, "items": items, "voucher": voucher, "prev": prev_s, "next": next_s}
 
 
 @app.get("/api/drill/purchase/{purchase_id}")
@@ -3031,8 +3051,39 @@ def drill_purchase(purchase_id: int, user=Depends(current_user)):
         JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
         JOIN brands b ON b.id=m.brand_id WHERE i.purchase_id=?""", (purchase_id,)))
     voucher = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE ref_type='purchase' AND ref_id=? ORDER BY id LIMIT 1", (purchase_id,)))
-    con.close(); return {"purchase": pur, "items": items, "voucher": voucher}
+    prev_p = one(con.execute("SELECT id,invoice_no FROM purchases WHERE id<? ORDER BY id DESC LIMIT 1", (purchase_id,)))
+    next_p = one(con.execute("SELECT id,invoice_no FROM purchases WHERE id>? ORDER BY id LIMIT 1", (purchase_id,)))
+    con.close(); return {"purchase": pur, "items": items, "voucher": voucher, "prev": prev_p, "next": next_p}
 
+
+@app.get("/api/drill/collection/{collection_id}")
+def drill_collection(collection_id: int, user=Depends(current_user)):
+    con = db()
+    c = one(con.execute("""SELECT c.*,p.name party_name,p.mobile party_mobile,br.name branch,
+        a.name account_name FROM collections c
+        LEFT JOIN parties p ON p.id=c.party_id LEFT JOIN branches br ON br.id=c.branch_id
+        LEFT JOIN accounts a ON a.id=c.account_id WHERE c.id=?""", (collection_id,)))
+    if not c:
+        con.close(); raise HTTPException(404, "আদায় পাওয়া যায়নি")
+    voucher = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE ref_type='collection' AND ref_id=? ORDER BY id LIMIT 1", (collection_id,)))
+    prev_c = one(con.execute("SELECT id FROM collections WHERE id<? ORDER BY id DESC LIMIT 1", (collection_id,)))
+    next_c = one(con.execute("SELECT id FROM collections WHERE id>? ORDER BY id LIMIT 1", (collection_id,)))
+    con.close(); return {"collection": c, "voucher": voucher, "prev": prev_c, "next": next_c}
+
+
+@app.get("/api/drill/payment/{payment_id}")
+def drill_payment(payment_id: int, user=Depends(current_user)):
+    con = db()
+    p = one(con.execute("""SELECT p.*,pt.name party_name,pt.mobile party_mobile,br.name branch,
+        a.name account_name FROM payments p
+        LEFT JOIN parties pt ON pt.id=p.party_id LEFT JOIN branches br ON br.id=p.branch_id
+        LEFT JOIN accounts a ON a.id=p.account_id WHERE p.id=?""", (payment_id,)))
+    if not p:
+        con.close(); raise HTTPException(404, "পরিশোধ পাওয়া যায়নি")
+    voucher = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE ref_type='payment' AND ref_id=? ORDER BY id LIMIT 1", (payment_id,)))
+    prev_p = one(con.execute("SELECT id FROM payments WHERE id<? ORDER BY id DESC LIMIT 1", (payment_id,)))
+    next_p = one(con.execute("SELECT id FROM payments WHERE id>? ORDER BY id LIMIT 1", (payment_id,)))
+    con.close(); return {"payment": p, "voucher": voucher, "prev": prev_p, "next": next_p}
 
 @app.get("/api/drill/imei/{imei}")
 def drill_imei(imei: str, user=Depends(current_user)):
