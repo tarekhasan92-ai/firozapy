@@ -52,6 +52,8 @@ class _PgCursor:
         if not self._cur or not self._cur.description: return None
         vals = self._cur.fetchone()
         return _PgRow([d.name for d in self._cur.description], vals) if vals else None
+    def __iter__(self):
+        return iter(self.fetchall())
     def fetchall(self):
         if not self._cur or not self._cur.description: return []
         cols = [d.name for d in self._cur.description]
