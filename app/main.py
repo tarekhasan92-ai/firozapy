@@ -76,8 +76,10 @@ def _pg_translate(sql):
                   "information_schema.tables WHERE table_schema='public'")
     q = _re.sub(r"date\('now','([+-])(\d+) day'\)",
                 lambda m: f"(CURRENT_DATE {m.group(1)} INTERVAL '{m.group(2)} day')::text", q)
-    q = _re.sub(r"julianday\('now'\)-julianday\((\w+)\)",
+    q = _re.sub(r"julianday\('now'\)-julianday\(([\w.]+)\)",
                 r"(CURRENT_DATE - \1::date)", q)
+    q = _re.sub(r"\bMAX\(([^,()]+),0\)", r"GREATEST(\1,0)", q, flags=_re.I)
+    q = _re.sub(r"(?<![\w.'])month(?![\w'])", '"month"', q)
     q = q.replace("INTEGER PRIMARY KEY", "BIGSERIAL PRIMARY KEY")
     returning = False
     m = _re.match(r"INSERT OR REPLACE INTO (\w+)\(([^)]+)\)\s*VALUES\s*(\(.+\))\s*$", q, _re.I | _re.S)
@@ -931,16 +933,16 @@ def report(name: str, user=Depends(current_user)):
         "stock": """SELECT b.name brand,m.name model,v.color,v.ram,v.rom,br.name branch,COUNT(i.id) qty,
             COALESCE(SUM(i.cost_price),0) value FROM imei_units i JOIN variants v ON v.id=i.variant_id
             JOIN models m ON m.id=v.model_id JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id
-            WHERE i.status='in_stock' GROUP BY v.id,i.branch_id ORDER BY b.name,m.name""",
+            WHERE i.status='in_stock' GROUP BY b.name,m.name,v.id,v.color,v.ram,v.rom,i.branch_id,br.name ORDER BY b.name,m.name""",
         "imei": """SELECT i.imei1,i.imei2,b.name brand,m.name model,v.color,v.ram,v.rom,br.name branch,i.cost_price,i.sale_price,i.status
             FROM imei_units i JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
             JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id ORDER BY i.id DESC LIMIT 500""",
         "sales": "SELECT s.*,p.name party_name,br.name branch FROM sales s JOIN parties p ON p.id=s.party_id JOIN branches br ON br.id=s.branch_id ORDER BY s.date DESC,s.id DESC LIMIT 500",
         "purchases": "SELECT p.*,s.name supplier_name,br.name branch FROM purchases p JOIN parties s ON s.id=p.supplier_id JOIN branches br ON br.id=p.branch_id ORDER BY p.date DESC,p.id DESC LIMIT 500",
         "due": """SELECT p.name party,p.type,p.mobile,p.credit_limit,COALESCE(SUM(s.due),0) due,MIN(s.date) oldest_due_date
-            FROM parties p LEFT JOIN sales s ON s.party_id=p.id AND s.due>0 GROUP BY p.id HAVING due>0 ORDER BY due DESC""",
+            FROM parties p LEFT JOIN sales s ON s.party_id=p.id AND s.due>0 GROUP BY p.id,p.name,p.mobile,p.opening_balance HAVING COALESCE(SUM(s.due),0)>0 ORDER BY due DESC""",
         "supplier-due": """SELECT p.name party,p.mobile,COALESCE(SUM(x.due),0) due FROM parties p
-            LEFT JOIN purchases x ON x.supplier_id=p.id AND x.due>0 WHERE p.type='supplier' GROUP BY p.id HAVING due>0 ORDER BY due DESC""",
+            LEFT JOIN purchases x ON x.supplier_id=p.id AND x.due>0 WHERE p.type='supplier' GROUP BY p.id,p.name,p.mobile,p.opening_balance HAVING COALESCE(SUM(x.due),0)>0 ORDER BY due DESC""",
         "cashbook": """SELECT m.date,a.name account,m.amount,m.ref_type,m.narration FROM account_movements m
             JOIN accounts a ON a.id=m.account_id ORDER BY m.date DESC,m.id DESC LIMIT 500""",
         "expenses": "SELECT * FROM payments WHERE kind='expense' ORDER BY date DESC,id DESC LIMIT 500",
@@ -948,7 +950,7 @@ def report(name: str, user=Depends(current_user)):
             LEFT JOIN accounts a ON a.id=c.account_id ORDER BY c.date DESC,c.id DESC LIMIT 500""",
         "low-stock": """SELECT b.name brand,m.name model,v.color,v.ram,v.rom,COUNT(i.id) qty,v.reorder_level
             FROM variants v JOIN models m ON m.id=v.model_id JOIN brands b ON b.id=m.brand_id
-            LEFT JOIN imei_units i ON i.variant_id=v.id AND i.status='in_stock' GROUP BY v.id HAVING qty<=v.reorder_level ORDER BY qty""",
+            LEFT JOIN imei_units i ON i.variant_id=v.id AND i.status='in_stock' GROUP BY b.name,m.name,v.id,v.reorder_level HAVING COUNT(i.id)<=v.reorder_level ORDER BY qty""",
         "audit": "SELECT * FROM audit_logs ORDER BY id DESC LIMIT 200",
     }
     if name not in queries:
@@ -1244,12 +1246,12 @@ def notifications(user=Depends(current_user)):
     for r in rows(con.execute("""SELECT b.name brand,m.name model,COUNT(i.id) qty FROM variants v
             JOIN models m ON m.id=v.model_id JOIN brands b ON b.id=m.brand_id
             LEFT JOIN imei_units i ON i.variant_id=v.id AND i.status='in_stock'
-            GROUP BY v.id HAVING qty<=v.reorder_level""")):
+            GROUP BY b.name,m.name,v.id,v.reorder_level HAVING COUNT(i.id)<=v.reorder_level""")):
         items.append({"type": "low_stock", "message": f"{r['brand']} {r['model']} স্টক মাত্র {r['qty']}টি"})
     for r in rows(con.execute("SELECT * FROM cheques WHERE status='in_hand' AND cheque_date<=date('now','+7 day') ORDER BY cheque_date")):
         items.append({"type": "pdc_due", "message": f"চেক {r['cheque_no']} মেয়াদ {r['cheque_date']}, পরিমাণ {r['amount']}"})
     for r in rows(con.execute("""SELECT p.name,SUM(s.due) due FROM sales s JOIN parties p ON p.id=s.party_id
-            WHERE s.due>0 AND s.date<=date('now','-30 day') GROUP BY p.id""")):
+            WHERE s.due>0 AND s.date<=date('now','-30 day') GROUP BY p.id,p.name""")):
         items.append({"type": "old_due", "message": f"{r['name']}-এর ৩০ দিনের বেশি পুরোনো বকেয়া {money(r['due'])}"})
     con.close(); return {"items": items}
 
@@ -1606,11 +1608,11 @@ def adv_overview(user=Depends(current_user)):
           WHEN julianday('now')-julianday(created_at)<=90 THEN '61-90 দিন' ELSE '90+ দিন' END bucket,
           COUNT(*) qty, COALESCE(SUM(cost_price),0) value FROM imei_units WHERE status='in_stock' GROUP BY bucket""")),
       "top_dealers": rows(con.execute("""SELECT p.name,COUNT(s.id) invoices,COALESCE(SUM(s.total),0) sales,COALESCE(SUM(s.due),0) due
-          FROM sales s JOIN parties p ON p.id=s.party_id GROUP BY p.id ORDER BY sales DESC LIMIT 10""")),
+          FROM sales s JOIN parties p ON p.id=s.party_id GROUP BY p.id,p.name ORDER BY sales DESC LIMIT 10""")),
       "month_wise": rows(con.execute("""SELECT substr(date,1,7) month,COALESCE(SUM(total),0) sales,COUNT(*) invoices
           FROM sales GROUP BY month ORDER BY month DESC LIMIT 12""")),
       "branch_wise": rows(con.execute("""SELECT br.name branch,COALESCE(SUM(s.total),0) sales,COUNT(s.id) invoices
-          FROM branches br LEFT JOIN sales s ON s.branch_id=br.id GROUP BY br.id""")),
+          FROM branches br LEFT JOIN sales s ON s.branch_id=br.id GROUP BY br.id,br.name""")),
       "lock_until": (con.execute("SELECT value FROM settings WHERE key='data_lock_until'").fetchone() or [None])[0],
     }
     # budget variance + asset depreciation
@@ -1885,7 +1887,7 @@ def detail_overview(user=Depends(current_user)):
           JOIN brands b ON b.id=m.brand_id WHERE i.status='sold' GROUP BY b.name,m.name ORDER BY profit DESC LIMIT 20""")),
       "discount_report": rows(con.execute("""SELECT p.name party,COUNT(*) invoices,COALESCE(SUM(s.discount),0) discount,
           COALESCE(SUM(s.total),0) sales FROM sales s JOIN parties p ON p.id=s.party_id
-          GROUP BY p.id ORDER BY discount DESC LIMIT 20""")),
+          GROUP BY p.id,p.name ORDER BY discount DESC LIMIT 20""")),
       "customer_balance_monthly": rows(con.execute("""SELECT substr(date,1,7) month,COALESCE(SUM(due),0) due,COUNT(*) invoices
           FROM sales WHERE due>0 GROUP BY month ORDER BY month DESC LIMIT 12""")),
       "supplier_balance_monthly": rows(con.execute("""SELECT substr(date,1,7) month,COALESCE(SUM(due),0) due,COUNT(*) invoices
@@ -2589,7 +2591,7 @@ async def sms_due_reminders(request: Request, user=Depends(current_user)):
     d=await request.json(); con=db(); min_due=money(d.get("min_due",1))
     dues=rows(con.execute("""SELECT p.name,p.mobile,SUM(s.due) due FROM sales s
         JOIN parties p ON p.id=s.party_id WHERE s.due>0 AND p.mobile!=''
-        GROUP BY p.id HAVING due>=?""",(min_due,)))
+        GROUP BY p.id,p.name HAVING COALESCE(SUM(s.due),0)>=?""",(min_due,)))
     company=con.execute("SELECT value FROM settings WHERE key='company_name'").fetchone()
     cname=company[0] if company else "আমাদের প্রতিষ্ঠান"
     results=[]
@@ -2861,7 +2863,7 @@ def party_ledgers(user=Depends(current_user)):
         l.opening_balance+COALESCE(SUM(jl.debit-jl.credit),0) balance
         FROM parties p JOIN ledgers l ON l.id=p.ledger_id
         LEFT JOIN journal_lines jl ON jl.ledger_id=l.id
-        WHERE p.is_active=1 GROUP BY p.id ORDER BY p.type,p.name"""))
+        WHERE p.is_active=1 GROUP BY p.id,p.type,p.name,p.mobile,l.code,l.name,l.opening_balance ORDER BY p.type,p.name"""))
     con.close(); return data
 
 @app.post("/api/accounts/depreciation-run")
