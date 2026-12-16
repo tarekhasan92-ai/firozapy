@@ -134,7 +134,7 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.5.0</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.5.1</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -1129,7 +1129,10 @@ async function drillSale(id,push=true){
      (d.voucher?`<p>${drillLink('🧾 Journal Voucher '+d.voucher.voucher_no,`drillVoucher(${d.voucher.id})`)}</p>`:'')+
      (d.items.length?'<h3>পণ্য / IMEI</h3>'+table(d.items.map(t=>({IMEI:drillLink(t.imei1,`drillImei('${t.imei1}')`),Brand:t.brand,Model:t.model,Variant:`${t.color||''} ${t.ram||''}/${t.rom||''}`,বিক্রয়মূল্য:money(t.sale_price),অবস্থা:t.status,Warranty:t.warranty_end||''})))
        :'<p class="muted">এই বিক্রয়ে IMEI-ভিত্তিক পণ্যের তালিকা নেই (Troyee থেকে আনা হিসাব)।</p>')+
-     `<p><button class="secondary" onclick="closeDrill();dashGo('sale','Sales / POS',()=>{$('reprintRef').value='${x.invoice_no}'})">Invoice Print করুন</button></p>`;
+     `<div class="row" style="margin-top:12px"><b>Invoice Print:</b>
+     <button class="secondary" onclick="printInvoice('${x.invoice_no}','80')">80mm Thermal</button>
+     <button class="secondary" onclick="printInvoice('${x.invoice_no}','58')">58mm Thermal</button>
+     <button class="secondary" onclick="printInvoice('${x.invoice_no}','a4')">A4</button></div>`;
   }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
 }
 async function drillPurchase(id,push=true){
