@@ -101,7 +101,7 @@ def _pg_translate(sql):
 class _PgCon:
     def __init__(self, url):
         import psycopg
-        self._con = psycopg.connect(url, connect_timeout=15)
+        self._con = psycopg.connect(url, connect_timeout=15, prepare_threshold=None)
     def execute(self, sql, params=()):
         q, returning = _pg_translate(sql)
         cur = self._con.cursor()
