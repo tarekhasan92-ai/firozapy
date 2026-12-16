@@ -124,7 +124,7 @@ body.dark .muted{color:#94a3b8}
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.0</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.1</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -680,9 +680,13 @@ body.dark .muted{color:#94a3b8}
           <option value="landscape">A4 Landscape (চওড়া)</option></select></div>
         <div class="field"><label>Footer লেখা</label><input id="rcFooter" placeholder="যেমন: Computer Generated Report"></div>
       </div>
+      <div class="row" style="margin:10px 0">
+        <button class="secondary" onclick="rcExpandAll(true)">⊞ সব Group খুলুন</button>
+        <button class="secondary" onclick="rcExpandAll(false)">⊟ সব Group বন্ধ করুন</button>
+        <span class="muted" id="rcCount"></span></div>
       <div id="rcCatalog"></div>
     </div>
-    <div class="card" id="rcResultCard" style="display:none;border:2px solid var(--accent,#14532d)"><h2 id="rcTitle">Report ফলাফল</h2>
+    <div class="scan-modal" id="rcResultCard"><div class="scan-box" style="max-width:1000px;width:97vw;max-height:94vh;overflow:auto;text-align:left"><h2 id="rcTitle">Report ফলাফল</h2>
       <div class="row">
         <button class="secondary" onclick="closeReportResult()">⬅ Report তালিকায় ফিরুন</button>
         <button onclick="printReportCenter()">🖨️ Print / PDF</button>
@@ -690,7 +694,7 @@ body.dark .muted{color:#94a3b8}
         <button class="secondary" onclick="saveReportTemplate()">Print Template সংরক্ষণ</button>
       </div>
       <div id="rcResult"><p class="muted">উপরের তালিকা থেকে একটি Report বেছে নিন।</p></div>
-    </div>
+    </div></div>
     <div class="two">
       <div class="card"><h2>Approval ব্যবস্থা (মালিকের অনুমোদন)</h2>
         <p class="muted">নির্ধারিত সীমার বেশি ছাড় বা খরচ এবং সব Return-এ মালিকের অনুমোদন লাগবে (মালিক নিজে করলে লাগবে না)।</p>
@@ -969,15 +973,57 @@ async function refresh(){
   renderMasterLists();await loadDashboard();loadProducts();
 }
 
+
+// ---- Expand/Collapse sections ----
+function initCollapsible(){
+  document.querySelectorAll('.card > h2').forEach(h=>{
+    if(h.dataset.collapsible)return;h.dataset.collapsible='1';
+    const btn=document.createElement('button');
+    btn.className='secondary collapse-btn';btn.textContent='▼';btn.title='খুলুন / বন্ধ করুন';
+    btn.onclick=e=>{e.stopPropagation();toggleCard(h,btn)};
+    h.appendChild(btn);h.style.cursor='pointer';
+    h.onclick=()=>toggleCard(h,btn);
+  });
+}
+function toggleCard(h,btn){
+  const card=h.parentElement;let el=h.nextElementSibling;let hidden=false;
+  while(el){if(el.style.display==='none'){el.style.display='';hidden=false}else{el.style.display='none';hidden=true}el=el.nextElementSibling;}
+  btn.textContent=hidden?'▶':'▼';
+}
+const _showPage=showPage;
+showPage=function(id,title){_showPage(id,title);setTimeout(initCollapsible,50);};
+
 // ---- Drilldown (360°) ----
-let drillStack=[];
+let drillStack=[],drillCurrent=null;
 function drillLink(label,fn){return `<a href="#" class="drill-link" onclick="event.preventDefault();${fn}">${label} 🔍</a>`}
+function drillNav(selfFn,push){
+  if(push&&$('drillModal').style.display==='grid'&&drillCurrent)drillStack.push(drillCurrent);
+  drillCurrent=selfFn;}
 function openDrill(title){$('drillTitle').textContent=title;$('drillBody').innerHTML='Load হচ্ছে…';
   $('drillModal').style.display='grid';$('drillBack').style.display=drillStack.length?'':'none';}
-function closeDrill(){$('drillModal').style.display='none';drillStack=[];}
+function closeDrill(){$('drillModal').style.display='none';drillStack=[];drillCurrent=null;}
 function drillGoBack(){const prev=drillStack.pop();if(prev)prev();}
+// যেকোনো Report/List-এর সারিতে থাকা ID ধরে নাম/নম্বরকে Drill লিংক বানায়; _ দিয়ে শুরু কলাম লুকানো থাকে
+function drillifyRows(rows){
+  return (rows||[]).map(r=>{const o={};
+    for(const k of Object.keys(r)){
+      if(k.startsWith('_'))continue;
+      let v=r[k];
+      if(k==='invoice_no'&&r._sale_id)v=drillLink(v,`drillSale(${r._sale_id})`);
+      else if(k==='invoice_no'&&r._purchase_id)v=drillLink(v,`drillPurchase(${r._purchase_id})`);
+      else if((k==='party'||k==='supplier'||k==='party_name'||k==='supplier_name'||k==='name')&&(r._party_id||r.party_id||r.supplier_id))
+        v=drillLink(v,`drillParty(${r._party_id||r.party_id||r.supplier_id})`);
+      else if(k==='name'&&r._ledger_id)v=drillLink(v,`drillLedger(${r._ledger_id})`);
+      else if(k==='name'&&r._product_id)v=drillLink(v,`drillProduct(${r._product_id})`);
+      else if(k==='ledger'&&r._ledger_id)v=drillLink(v,`drillLedger(${r._ledger_id})`);
+      else if(k==='voucher_no'&&r._voucher_id)v=drillLink(v,`drillVoucher(${r._voucher_id})`);
+      else if(k==='imei1'&&(r._imei_id||v))v=drillLink(v,`drillImei('${v}')`);
+      else if(k==='account'&&r._account_id)v=drillLink(v,`drillAccount(${r._account_id})`);
+      else if(k==='finished'&&r._product_id)v=drillLink(v,`drillProduct(${r._product_id})`);
+      o[k]=v;}
+    return o;});}
 async function drillLedger(id,push=true){
-  if(push&&$('drillModal').style.display==='grid')drillStack.push(()=>drillLedger(id,false));
+  drillNav(()=>drillLedger(id,false),push);
   openDrill('Ledger বিস্তারিত');
   try{const d=await api('/api/drill/ledger/'+id);
     $('drillTitle').textContent='📒 '+d.ledger.code+' — '+d.ledger.name;
@@ -990,7 +1036,7 @@ async function drillLedger(id,push=true){
   }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
 }
 async function drillVoucher(id,push=true){
-  if(push&&$('drillModal').style.display==='grid')drillStack.push(()=>drillVoucher(id,false));
+  drillNav(()=>drillVoucher(id,false),push);
   openDrill('Voucher বিস্তারিত');
   try{const d=await api('/api/drill/voucher/'+id);
     $('drillTitle').textContent='🧾 Voucher '+d.voucher.voucher_no;
@@ -1002,7 +1048,7 @@ async function drillVoucher(id,push=true){
   }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
 }
 async function drillProduct(id,push=true){
-  if(push&&$('drillModal').style.display==='grid')drillStack.push(()=>drillProduct(id,false));
+  drillNav(()=>drillProduct(id,false),push);
   openDrill('প্রোডাক্ট বিস্তারিত');
   try{const d=await api('/api/drill/product/'+id);const x=d.product;
     $('drillTitle').textContent='📦 '+x.name;
@@ -1013,14 +1059,75 @@ async function drillProduct(id,push=true){
   }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
 }
 async function drillParty(id,push=true){
-  if(push&&$('drillModal').style.display==='grid')drillStack.push(()=>drillParty(id,false));
+  drillNav(()=>drillParty(id,false),push);
   openDrill('Party বিস্তারিত');
   try{const d=await api('/api/drill/party/'+id);const x=d.party;
     $('drillTitle').textContent='👥 '+x.name;
     $('drillBody').innerHTML=`<p>ধরন: ${x.type} • মোবাইল: ${x.mobile||'—'} • এলাকা: ${x.area||'—'}<br>ঠিকানা: ${x.address||'—'}</p>`+
      (d.ledger_id?`<p>${drillLink('📒 পুরো Ledger ও সব লেনদেন দেখুন',`drillLedger(${d.ledger_id})`)}</p>`:'')+
-     (d.sales.length?'<h3>বিক্রয়</h3>'+table(d.sales.map(t=>({Invoice:t.invoice_no,তারিখ:t.date,মোট:money(t.total),জমা:money(t.paid),বাকি:money(t.due)}))):'')+
-     (d.collections.length?'<h3>আদায়</h3>'+table(d.collections.map(t=>({তারিখ:t.date,পরিমাণ:money(t.amount),Reference:t.reference||''}))):'');
+     `<p>বিক্রয় বাকি: <b>${money(d.sales_due||0)}</b> • ক্রয় বাকি: <b>${money(d.purchase_due||0)}</b></p>`+
+     (d.sales.length?'<h3>বিক্রয়</h3>'+table(d.sales.map(t=>({Invoice:drillLink(t.invoice_no,`drillSale(${t.id})`),তারিখ:t.date,মোট:money(t.total),জমা:money(t.paid),বাকি:money(t.due)}))):'')+
+     (d.purchases&&d.purchases.length?'<h3>ক্রয়</h3>'+table(d.purchases.map(t=>({Invoice:drillLink(t.invoice_no,`drillPurchase(${t.id})`),তারিখ:t.date,মোট:money(t.total),জমা:money(t.paid),বাকি:money(t.due)}))):'')+
+     (d.collections.length?'<h3>আদায়</h3>'+table(d.collections.map(t=>({তারিখ:t.date,পরিমাণ:money(t.amount),Reference:t.reference||''}))):'')+
+     (d.payments&&d.payments.length?'<h3>পরিশোধ</h3>'+table(d.payments.map(t=>({তারিখ:t.date,পরিমাণ:money(t.amount),খাত:t.head||'',Reference:t.reference||''}))):'');
+  }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
+}
+
+async function drillSale(id,push=true){
+  drillNav(()=>drillSale(id,false),push);openDrill('বিক্রয় বিস্তারিত');
+  try{const d=await api('/api/drill/sale/'+id);const x=d.sale;
+    $('drillTitle').textContent='🧾 Invoice '+x.invoice_no;
+    $('drillBody').innerHTML=`<p>তারিখ: ${x.date} • Branch: ${x.branch} • SR: ${x.sr_name||'—'}<br>`+
+     `Party: ${drillLink(x.party_name,`drillParty(${x.party_id})`)} (${x.party_mobile||''})<br>`+
+     `মোট: <b>${money(x.total)}</b> • Discount: ${money(x.discount)} • জমা: ${money(x.paid)} • বাকি: <b>${money(x.due)}</b></p>`+
+     (d.voucher?`<p>${drillLink('🧾 Journal Voucher '+d.voucher.voucher_no,`drillVoucher(${d.voucher.id})`)}</p>`:'')+
+     (d.items.length?'<h3>পণ্য / IMEI</h3>'+table(d.items.map(t=>({IMEI:drillLink(t.imei1,`drillImei('${t.imei1}')`),Brand:t.brand,Model:t.model,Variant:`${t.color||''} ${t.ram||''}/${t.rom||''}`,বিক্রয়মূল্য:money(t.sale_price),অবস্থা:t.status,Warranty:t.warranty_end||''})))
+       :'<p class="muted">এই বিক্রয়ে IMEI-ভিত্তিক পণ্যের তালিকা নেই (Troyee থেকে আনা হিসাব)।</p>')+
+     `<p><button class="secondary" onclick="closeDrill();dashGo('sale','Sales / POS',()=>{$('reprintRef').value='${x.invoice_no}'})">Invoice Print করুন</button></p>`;
+  }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
+}
+async function drillPurchase(id,push=true){
+  drillNav(()=>drillPurchase(id,false),push);openDrill('ক্রয় বিস্তারিত');
+  try{const d=await api('/api/drill/purchase/'+id);const x=d.purchase;
+    $('drillTitle').textContent='🛒 Purchase '+x.invoice_no;
+    $('drillBody').innerHTML=`<p>তারিখ: ${x.date} • Branch: ${x.branch}<br>`+
+     `Supplier: ${drillLink(x.supplier_name,`drillParty(${x.supplier_id})`)} (${x.supplier_mobile||''})<br>`+
+     `মোট: <b>${money(x.total)}</b> • পরিশোধ: ${money(x.paid)} • বাকি: <b>${money(x.due)}</b></p>`+
+     (d.voucher?`<p>${drillLink('🧾 Journal Voucher '+d.voucher.voucher_no,`drillVoucher(${d.voucher.id})`)}</p>`:'')+
+     (d.items.length?'<h3>পণ্য / IMEI</h3>'+table(d.items.map(t=>({IMEI:drillLink(t.imei1,`drillImei('${t.imei1}')`),Brand:t.brand,Model:t.model,Variant:`${t.color||''} ${t.ram||''}/${t.rom||''}`,ক্রয়মূল্য:money(t.cost_price),অবস্থা:t.status})))
+       :'<p class="muted">এই ক্রয়ে IMEI-ভিত্তিক পণ্যের তালিকা নেই (Troyee থেকে আনা হিসাব)।</p>');
+  }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
+}
+async function drillImei(imei,push=true){
+  drillNav(()=>drillImei(imei,false),push);openDrill('IMEI বিস্তারিত');
+  try{const d=await api('/api/drill/imei/'+encodeURIComponent(imei));const x=d.unit;
+    $('drillTitle').textContent='📱 IMEI '+x.imei1;
+    $('drillBody').innerHTML=`<p>${drillLink(x.brand+' '+x.model,`drillVariant(${x.variant_id})`)} ${x.color||''} ${x.ram||''}/${x.rom||''}<br>`+
+     `অবস্থা: <b>${x.status}</b> • Branch: ${x.branch} • IMEI-2: ${x.imei2||'—'}<br>`+
+     `ক্রয়মূল্য: ${money(x.cost_price)} • বিক্রয়মূল্য: ${money(x.sale_price)} • Warranty শেষ: ${x.warranty_end||'—'}</p>`+
+     (d.purchase?`<p>ক্রয়: ${drillLink(d.purchase.invoice_no,`drillPurchase(${d.purchase.id})`)} (${d.purchase.date})</p>`:'')+
+     (d.sale?`<p>বিক্রয়: ${drillLink(d.sale.invoice_no,`drillSale(${d.sale.id})`)} (${d.sale.date}, বাকি ${money(d.sale.due)})</p>`:'')+
+     (d.movements.length?'<h3>Stock চলাচল</h3>'+table(d.movements.map(t=>({তারিখ:t.date,ধরন:t.type,বিবরণ:t.narration||''}))):'');
+  }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
+}
+async function drillAccount(id,push=true){
+  drillNav(()=>drillAccount(id,false),push);openDrill('হিসাব বিস্তারিত');
+  try{const d=await api('/api/drill/account/'+id);const x=d.account;
+    $('drillTitle').textContent='💵 '+x.name;
+    $('drillBody').innerHTML=`<p>ধরন: ${x.type} • Account: ${x.account_no||'—'} • শুরুর জের: ${money(x.opening_balance)} • বর্তমান জের: <b>${money(d.balance)}</b></p>`+
+     (d.ledger_id?`<p>${drillLink('📒 পুরো Ledger ও সব লেনদেন দেখুন',`drillLedger(${d.ledger_id})`)}</p>`:'')+
+     (d.movements.length?'<h3>লেনদেন</h3>'+table(d.movements.map(t=>({তারিখ:t.date,পরিমাণ:money(t.amount),ধরন:t.ref_type||'',বিবরণ:t.narration||''})))
+       :'<p class="muted">এই হিসাবে আলাদা লেনদেনের তালিকা নেই; Ledger-এ ক্লিক করলে পুরো হিসাব দেখা যাবে।</p>');
+  }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
+}
+async function drillVariant(id,push=true){
+  drillNav(()=>drillVariant(id,false),push);openDrill('Model/Variant বিস্তারিত');
+  try{const d=await api('/api/drill/variant/'+id);const x=d.variant;
+    $('drillTitle').textContent='📦 '+x.brand+' '+x.model;
+    $('drillBody').innerHTML=`<p>Variant: ${x.color||''} ${x.ram||''}/${x.rom||''} • Stock-এ আছে: <b>${d.in_stock}</b> পিস<br>`+
+     `ক্রয়মূল্য: ${money(x.purchase_price)} • Dealer: ${money(x.dealer_price)} • Retail: ${money(x.retail_price)}</p>`+
+     (d.units.length?'<h3>IMEI তালিকা</h3>'+table(d.units.map(t=>({IMEI:drillLink(t.imei1,`drillImei('${t.imei1}')`),Branch:t.branch,অবস্থা:t.status,ক্রয়মূল্য:money(t.cost_price),বিক্রয়মূল্য:money(t.sale_price)})))
+       :'<p class="muted">এই Variant-এর IMEI তালিকা নেই।</p>');
   }catch(e){$('drillBody').innerHTML='<p>'+e.message+'</p>'}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrill()});
@@ -1054,14 +1161,25 @@ async function loadDashboard(){
    ['🖨️ Report Center','324 Report',"dashGo('reportcenter','Report Center (324)')",'সব Report']];
   $('dashCards').innerHTML=cards.map(x=>`<div class="card dash-card" role="button" tabindex="0" title="${x[3]}" onclick="${x[2]}" onkeydown="if(event.key==='Enter')${x[2]}"><div class="muted">${x[0]}</div><div class="stat">${x[1]}</div><div class="dash-go">${x[3]} →</div></div>`).join('');
   $('brandStock').innerHTML=table(d.brand_stock.map(x=>({Brand:`<a href="#" onclick="event.preventDefault();dashBrand('${String(x.brand).replace(/'/g,'')}')">${x.brand}</a>`,Qty:x.qty,Value:money(x.value)})));
-  $('accountBalances').innerHTML=table(d.accounts.map(x=>({Account:`<a href="#" onclick="event.preventDefault();dashGo('accounts','Accounts ও Payroll')">${x.name}</a>`,Type:x.type,Balance:money(x.balance)})));
-  $('recentSales').innerHTML=table(d.recent_sales.map(x=>({Invoice:`<a href="#" onclick="event.preventDefault();dashGo('sale','Sales / POS',()=>{$('reprintRef').value='${x.invoice_no}'})">${x.invoice_no}</a>`,তারিখ:x.date,Party:x.party_name,Total:money(x.total),Due:money(x.due)})));
+  $('accountBalances').innerHTML=table(d.accounts.map(x=>({Account:drillLink(x.name,`drillAccount(${x.id})`),Type:x.type,Balance:money(x.balance)})));
+  $('recentSales').innerHTML=table(d.recent_sales.map(x=>({Invoice:drillLink(x.invoice_no,`drillSale(${x.id})`),তারিখ:x.date,Party:drillLink(x.party_name,`drillParty(${x.party_id})`),Total:money(x.total),Due:money(x.due)})));
 }
+let tableSeq=0;
 function table(rows){
   if(!rows||!rows.length)return '<p class="muted">কোনো তথ্য নেই।</p>';
   const cols=Object.keys(rows[0]);
-  return `<div class="table-wrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+
+  const tid='tbl'+(++tableSeq);
+  const search=rows.length>8?`<div class="row" style="margin:6px 0"><input placeholder="🔍 এই তালিকায় খুঁজুন / Filter করুন (${rows.length}টি লাইন)" style="max-width:380px" oninput="filterTableRows('${tid}',this.value)"><span class="muted" id="${tid}Count"></span></div>`:'';
+  return search+`<div class="table-wrap"><table id="${tid}"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+
     rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]??''}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
+}
+function filterTableRows(tid,q){
+  q=(q||'').toLowerCase();let shown=0;
+  document.querySelectorAll('#'+tid+' tbody tr').forEach(tr=>{
+    const hit=!q||tr.innerText.toLowerCase().includes(q);
+    tr.style.display=hit?'':'none';if(hit)shown++;
+  });
+  const c=$(tid+'Count');if(c)c.textContent=q?shown+'টি মিলেছে':'';
 }
 const masterDefs={
  branches:{label:'Branch / Shop',fields:[['name','নাম'],['type','ধরন (shop/godown)'],['address','ঠিকানা'],['phone','মোবাইল']]},
@@ -1086,9 +1204,9 @@ function renderMasterLists(){
   if(!boot)return;
   $('masterLists').innerHTML=
    '<h3>Branch</h3>'+table(boot.branches.map(x=>({ID:x.id,নাম:x.name,ধরন:x.type})))+
-   '<h3>Brand / Model / Variant</h3>'+table(boot.variants.map(x=>({ID:x.id,Brand:x.brand_name,Model:x.model_name,Variant:`${x.color} ${x.ram}/${x.rom}`,Dealer:money(x.dealer_price),Retail:money(x.retail_price)})))+
-   '<h3>Party</h3>'+table(boot.parties.map(x=>({ID:x.id,ধরন:x.type,নাম:x.name,মোবাইল:x.mobile,Limit:money(x.credit_limit)})))+
-   '<h3>Account</h3>'+table(boot.accounts.map(x=>({ID:x.id,ধরন:x.type,নাম:x.name})));
+   '<h3>Brand / Model / Variant</h3>'+table(boot.variants.map(x=>({ID:x.id,Brand:x.brand_name,Model:drillLink(x.model_name,`drillVariant(${x.id})`),Variant:`${x.color} ${x.ram}/${x.rom}`,Dealer:money(x.dealer_price),Retail:money(x.retail_price)})))+
+   '<h3>Party</h3>'+table(boot.parties.map(x=>({ID:x.id,ধরন:x.type,নাম:drillLink(x.name,`drillParty(${x.id})`),মোবাইল:x.mobile,Limit:money(x.credit_limit)})))+
+   '<h3>Account</h3>'+table(boot.accounts.map(x=>({ID:x.id,ধরন:x.type,নাম:drillLink(x.name,`drillAccount(${x.id})`)})));
 }
 async function savePurchase(){
   const cost=Number($('purCost').value||0);
@@ -1153,17 +1271,18 @@ async function loadLedger(){
   }catch(e){toast(e.message)}
 }
 async function loadReport(name,target){
-  try{const d=await api('/api/reports/'+name);currentRows=d.rows;$(target).innerHTML=table(d.rows)}catch(e){toast(e.message)}
+  try{const d=await api('/api/reports/'+name);currentRows=d.rows;$(target).innerHTML='<p class="muted">নাম/নম্বরে 🔍 ক্লিক করলে বিস্তারিত খুলবে।</p>'+table(drillifyRows(d.rows))}catch(e){toast(e.message)}
 }
 async function globalSearch(){
   try{const d=await api('/api/search?q='+encodeURIComponent($('searchBox').value));
-    $('reportView').innerHTML='<h3>IMEI</h3>'+table(d.imei)+'<h3>Party</h3>'+table(d.parties)+
-    '<h3>Sales</h3>'+table(d.sales)+'<h3>Purchase</h3>'+table(d.purchases);
+    $('reportView').innerHTML='<h3>IMEI</h3>'+table(d.imei.map(x=>({IMEI:drillLink(x.imei1,`drillImei('${x.imei1}')`),IMEI2:x.imei2||'',অবস্থা:x.status,ক্রয়:money(x.cost_price),বিক্রয়:money(x.sale_price)})))+
+    '<h3>Party</h3>'+table(d.parties.map(x=>({নাম:drillLink(x.name,`drillParty(${x.id})`),ধরন:x.type,মোবাইল:x.mobile||''})))+
+    '<h3>Sales</h3>'+table(drillifyRows(d.sales))+'<h3>Purchase</h3>'+table(drillifyRows(d.purchases));
   }catch(e){toast(e.message)}
 }
 function exportCsv(){
   if(!currentRows.length){toast('আগে একটি Report খুলুন');return}
-  const cols=Object.keys(currentRows[0]);
+  const cols=Object.keys(currentRows[0]).filter(c=>!c.startsWith('_'));
   const csv=[cols.join(','),...currentRows.map(r=>cols.map(c=>'"'+String(r[c]??'').replaceAll('"','""')+'"').join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='erp-report.csv';a.click();
 }
@@ -1190,7 +1309,7 @@ async function partyLedger(){
 }
 async function ageingReport(){
   try{const d=await api('/api/reports-extra/ageing');currentRows=d.rows;
-    $('partyLedgerView').innerHTML='<h3>Due Ageing</h3>'+table(d.rows.map(r=>({Party:r.party,'০-৩০ দিন':money(r['০-৩০ দিন']),'৩১-৬০ দিন':money(r['৩১-৬০ দিন']),'৬১-৯০ দিন':money(r['৬১-৯০ দিন']),'৯০+ দিন':money(r['৯০+ দিন']),মোট:money(r['মোট'])})));
+    $('partyLedgerView').innerHTML='<h3>Due Ageing</h3>'+table(d.rows.map(r=>({Party:drillLink(r.party,`drillParty(${r._party_id})`),'০-৩০ দিন':money(r['০-৩০ দিন']),'৩১-৬০ দিন':money(r['৩১-৬০ দিন']),'৬১-৯০ দিন':money(r['৬১-৯০ দিন']),'৯০+ দিন':money(r['৯০+ দিন']),মোট:money(r['মোট'])})));
   }catch(e){toast(e.message)}
 }
 async function loadProducts(){
@@ -1217,7 +1336,7 @@ async function saveCheque(){
 }
 async function loadCheques(){
   try{const d=await api('/api/cheques');currentRows=d;
-    $('chqView').innerHTML=table(d.map(x=>({Party:x.party_name,ধরন:x.type,Bank:x.bank,Cheque:x.cheque_no,মেয়াদ:x.cheque_date,পরিমাণ:money(x.amount),অবস্থা:x.status,
+    $('chqView').innerHTML=table(d.map(x=>({Party:drillLink(x.party_name,`drillParty(${x.party_id})`),ধরন:x.type,Bank:x.bank,Cheque:x.cheque_no,মেয়াদ:x.cheque_date,পরিমাণ:money(x.amount),অবস্থা:x.status,
       কাজ:`<button class="secondary" onclick="chequeStatus(${x.id},'honoured')">Honoured</button> <button class="secondary" onclick="chequeStatus(${x.id},'bounced')">Bounced</button> <button class="secondary" onclick="chequeStatus(${x.id},'returned')">Returned</button>`})));
   }catch(e){toast(e.message)}
 }
@@ -1233,7 +1352,7 @@ async function saveJob(){
 }
 async function loadJobs(){
   try{const d=await api('/api/service-jobs');
-    $('jobView').innerHTML=table(d.map(x=>({Job:x.job_no,IMEI:x.imei1,ক্রেতা:x.customer_name,সমস্যা:x.problem,অবস্থা:x.status,Charge:money(x.charge),
+    $('jobView').innerHTML=table(d.map(x=>({Job:x.job_no,IMEI:drillLink(x.imei1,`drillImei('${x.imei1}')`),ক্রেতা:x.customer_name,সমস্যা:x.problem,অবস্থা:x.status,Charge:money(x.charge),
       কাজ:`<button class="secondary" onclick="jobStatus(${x.id},'sent_to_centre')">Centre-এ পাঠানো</button> <button class="secondary" onclick="jobStatus(${x.id},'delivered')">Delivered</button>`})));
   }catch(e){toast(e.message)}
 }
@@ -1334,7 +1453,7 @@ async function saveLedger(){
 async function ledgerReport(){
   try{const d=await api('/api/accounts/ledger/'+$('ledReportId').value);
     $('acctView').innerHTML=`<h2>${d.ledger.code} — ${d.ledger.name}</h2>`+
-    table(d.entries.map(x=>({তারিখ:x.date,Voucher:x.voucher_no,বিবরণ:x.narration,Debit:money(x.debit),Credit:money(x.credit),Balance:money(x.balance)})))+
+    table(d.entries.map(x=>({তারিখ:x.date,Voucher:drillLink(x.voucher_no,`drillVoucher(${x.voucher_id})`),বিবরণ:x.narration,Debit:money(x.debit),Credit:money(x.credit),Balance:money(x.balance)})))+
     `<p><b>শেষ জের: ${money(d.closing_balance)}</b></p>`;
   }catch(e){toast(e.message)}
 }
@@ -1636,10 +1755,10 @@ async function loadDetail(){loadFinal();
   $('dtConfigList').innerHTML='<h3>বর্তমান Configuration</h3>'+table(Object.entries(byKind).map(([k,v])=>({ধরন:k,তালিকা:v.join(', ')})));
   $('dtSrList').innerHTML='<h3>SR তালিকা</h3>'+table(d.sr_ledgers.map(x=>({নাম:x.sr_name,মোবাইল:x.mobile,এলাকা:x.area,Commission:x.commission_percent+'%'})));
   $('dtCostSummary').innerHTML='<h3>Cost Centre সারসংক্ষেপ</h3>'+table(d.cost_centre_summary.map(x=>({Centre:x.cost_centre,Category:x.category,মোট:money(x.total)})));
-  $('dtReminders').innerHTML=table(d.ageing_reminders.map(x=>({Party:x.party,মোবাইল:x.mobile,Invoice:x.invoice_no,বকেয়া:money(x.due),বয়স_দিন:x.age_days})));
+  $('dtReminders').innerHTML=table(d.ageing_reminders.map(x=>({Party:drillLink(x.party,`drillParty(${x.party_id})`),মোবাইল:x.mobile,Invoice:drillLink(x.invoice_no,`drillSale(${x.sale_id})`),বকেয়া:money(x.due),বয়স_দিন:x.age_days})));
   $('dtRevalList').innerHTML='<h3>Revaluation ইতিহাস</h3>'+table(d.revaluations.map(x=>({তারিখ:x.date,লক্ষ্য:x.target,আগের:money(x.old_value),নতুন:money(x.new_value)})))
     +'<h3>Landed Cost ইতিহাস</h3>'+table(d.landed_costs.map(x=>({Purchase:x.purchase_id,খাত:x.head,টাকা:money(x.amount)})));
-  $('dtVouchers').innerHTML=table(d.voucher_list.slice(0,15).map(x=>({নম্বর:x.voucher_no,তারিখ:x.date,ধরন:x.type,বিবরণ:x.narration,
+  $('dtVouchers').innerHTML=table(d.voucher_list.slice(0,15).map(x=>({নম্বর:drillLink(x.voucher_no,`drillVoucher(${x.id})`),তারিখ:x.date,ধরন:x.type,বিবরণ:x.narration,
     কাজ:`<button class="secondary" onclick="dtReverse(${x.id})">Reverse</button>`})));
   $('dtDeleteLog').innerHTML=table(d.delete_log.map(x=>({সময়:x.created_at,বিষয়:x.entity,ID:x.entity_id,কাজ:x.action,বিবরণ:x.details})));
   $('dtFinance').innerHTML='<h3>Income & Expenditure</h3>'+table([{আয়:money(d.income_expenditure.income),ব্যয়:money(d.income_expenditure.expenditure),উদ্বৃত্ত:money(d.income_expenditure.surplus)}])
@@ -2011,28 +2130,43 @@ async function loadReportCenter(){
     filterReportCatalog();loadApprovals();loadSecurity();
   }catch(e){toast(e.message)}
 }
+let rcOpenGroups=new Set();
+function rcToggleGroup(name){
+  if(rcOpenGroups.has(name))rcOpenGroups.delete(name);else rcOpenGroups.add(name);
+  filterReportCatalog();
+}
+function rcExpandAll(open){
+  rcOpenGroups=open?new Set(rcCatalogData.groups.map(g=>g.group)):new Set();
+  filterReportCatalog();
+}
 function filterReportCatalog(){
   if(!rcCatalogData)return;
-  const q=($('rcSearch').value||'').toLowerCase();
-  let html='';
+  const q=($('rcSearch').value||'').toLowerCase().trim();
   const gf=$('rcGroup').value;
+  let html='',shown=0,total=0;
   for(const g of rcCatalogData.groups){
+    total+=g.reports.length;
     if(gf&&g.group!==gf)continue;
     const reps=g.reports.filter(r=>!q||(g.group+' '+r.title+' '+r.file).toLowerCase().includes(q));
     if(!reps.length)continue;
-    html+=`<h3>${g.group} (${reps.length})</h3>`+
-      reps.map(r=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid #ddd;padding:7px 2px">
+    shown+=reps.length;
+    const open=q||gf||rcOpenGroups.has(g.group);
+    html+=`<div class="rc-group">
+      <button class="rc-group-head" onclick="rcToggleGroup('${g.group.replace(/'/g,"\\'")}')">
+        <span>${open?'▼':'▶'} 📁 ${g.group}</span><span class="badge">${reps.length}টি Report</span></button>`+
+      (open?`<div class="rc-group-body">`+reps.map(r=>`<div class="row rc-row">
         <span><b>${r.title}</b><br><small class="muted">${r.file}</small></span>
-        <button onclick="runReportCenter(${r.id})">▶ Report খুলুন</button></div>`).join('');
+        <button onclick="runReportCenter(${r.id})">▶ Report খুলুন</button></div>`).join('')+'</div>':'')+
+      `</div>`;
   }
-  $('rcCatalog').innerHTML=html||'<p class="muted">কোনো Report মিলল না।</p>';
+  $('rcCatalog').innerHTML=html||'<p class="muted">কোনো Report মিলল না। Search বদলে দেখুন।</p>';
+  $('rcCount').textContent=`দেখাচ্ছে ${shown} / মোট ${total}টি Report`;
 }
-function closeReportResult(){$('rcResultCard').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
+function closeReportResult(){$('rcResultCard').style.display='none'}
 async function runReportCenter(id){
-  $('rcResultCard').style.display='block';
+  $('rcResultCard').style.display='grid';
   $('rcTitle').textContent='Report তৈরি হচ্ছে…';
   $('rcResult').innerHTML='<p class="muted">অপেক্ষা করুন, তথ্য আনা হচ্ছে…</p>';
-  $('rcResultCard').scrollIntoView({behavior:'smooth'});
   try{
     const params=new URLSearchParams({date_from:$('rcFrom').value,date_to:$('rcTo').value,
       branch_id:$('rcBranch').value,party_id:$('rcParty').value,search:$('rcDataSearch').value});
@@ -2042,7 +2176,7 @@ async function runReportCenter(id){
       .map(([k,v])=>`<span class="badge">${k}: ${money(v)}</span>`).join(' ');
     $('rcResult').innerHTML=`<p class="muted">${rcCurrent.rows.length}টি লাইন • তৈরি: ${rcCurrent.generated_at}</p>`+
       (totals?`<p>${totals}</p>`:'')+
-      (rcCurrent.rows.length?table(rcCurrent.rows.slice(0,300))
+      (rcCurrent.rows.length?'<p class="muted">নাম/নম্বরে 🔍 ক্লিক করলে বিস্তারিত খুলবে।</p>'+table(drillifyRows(rcCurrent.rows.slice(0,300)))
         :`<div class="card"><h3>এই Report-এ কোনো তথ্য পাওয়া যায়নি</h3>
           <p class="muted">কারণ হতে পারে: (১) এই ধরনের Entry এখনো করা হয়নি, (২) তারিখের Filter-এ তথ্য বাইরে পড়েছে, (৩) নতুন Database-এ আসল ডেটা এখনো Import হয়নি। তারিখ খালি রেখে আবার চেষ্টা করুন, অথবা অন্য Report খুলুন।</p></div>`);
   }catch(e){toast(e.message)}
@@ -2050,7 +2184,7 @@ async function runReportCenter(id){
 function printReportCenter(){
   if(!rcCurrent){toast('আগে একটি Report চালান');return}
   const orient=$('rcOrientation').value;
-  const cols=rcCurrent.rows.length?Object.keys(rcCurrent.rows[0]):[];
+  const cols=rcCurrent.rows.length?Object.keys(rcCurrent.rows[0]).filter(c=>!c.startsWith('_')):[];
   const totals=Object.entries(rcCurrent.totals||{})
     .map(([k,v])=>`<b>${k}:</b> ${money(v)}`).join(' &nbsp; ');
   const w=window.open('','_blank');

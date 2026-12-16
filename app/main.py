@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.4.0")
+app = FastAPI(title="Mobile Dealer ERP", version="1.4.1")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -934,16 +934,16 @@ def report(name: str, user=Depends(current_user)):
             COALESCE(SUM(i.cost_price),0) value FROM imei_units i JOIN variants v ON v.id=i.variant_id
             JOIN models m ON m.id=v.model_id JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id
             WHERE i.status='in_stock' GROUP BY b.name,m.name,v.id,v.color,v.ram,v.rom,i.branch_id,br.name ORDER BY b.name,m.name""",
-        "imei": """SELECT i.imei1,i.imei2,b.name brand,m.name model,v.color,v.ram,v.rom,br.name branch,i.cost_price,i.sale_price,i.status
+        "imei": """SELECT i.id _imei_id,i.imei1,i.imei2,b.name brand,m.name model,v.color,v.ram,v.rom,br.name branch,i.cost_price,i.sale_price,i.status
             FROM imei_units i JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
             JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id ORDER BY i.id DESC LIMIT 500""",
         "sales": "SELECT s.*,p.name party_name,br.name branch FROM sales s JOIN parties p ON p.id=s.party_id JOIN branches br ON br.id=s.branch_id ORDER BY s.date DESC,s.id DESC LIMIT 500",
         "purchases": "SELECT p.*,s.name supplier_name,br.name branch FROM purchases p JOIN parties s ON s.id=p.supplier_id JOIN branches br ON br.id=p.branch_id ORDER BY p.date DESC,p.id DESC LIMIT 500",
-        "due": """SELECT p.name party,p.type,p.mobile,p.credit_limit,COALESCE(SUM(s.due),0) due,MIN(s.date) oldest_due_date
+        "due": """SELECT p.id _party_id,p.name party,p.type,p.mobile,p.credit_limit,COALESCE(SUM(s.due),0) due,MIN(s.date) oldest_due_date
             FROM parties p LEFT JOIN sales s ON s.party_id=p.id AND s.due>0 GROUP BY p.id,p.name,p.mobile,p.opening_balance HAVING COALESCE(SUM(s.due),0)>0 ORDER BY due DESC""",
-        "supplier-due": """SELECT p.name party,p.mobile,COALESCE(SUM(x.due),0) due FROM parties p
+        "supplier-due": """SELECT p.id _party_id,p.name party,p.mobile,COALESCE(SUM(x.due),0) due FROM parties p
             LEFT JOIN purchases x ON x.supplier_id=p.id AND x.due>0 WHERE p.type='supplier' GROUP BY p.id,p.name,p.mobile,p.opening_balance HAVING COALESCE(SUM(x.due),0)>0 ORDER BY due DESC""",
-        "cashbook": """SELECT m.date,a.name account,m.amount,m.ref_type,m.narration FROM account_movements m
+        "cashbook": """SELECT m.date,a.id _account_id,a.name account,m.amount,m.ref_type,m.narration FROM account_movements m
             JOIN accounts a ON a.id=m.account_id ORDER BY m.date DESC,m.id DESC LIMIT 500""",
         "expenses": "SELECT * FROM payments WHERE kind='expense' ORDER BY date DESC,id DESC LIMIT 500",
         "collections": """SELECT c.*,p.name party_name,a.name account_name FROM collections c JOIN parties p ON p.id=c.party_id
@@ -1129,7 +1129,7 @@ def ageing(user=Depends(current_user)):
     for s in rows(con.execute("""SELECT s.*,p.name party_name FROM sales s JOIN parties p ON p.id=s.party_id WHERE s.due>0""")):
         days = (today - date.fromisoformat(s["date"])).days
         bucket = "০-৩০ দিন" if days <= 30 else "৩১-৬০ দিন" if days <= 60 else "৬১-৯০ দিন" if days <= 90 else "৯০+ দিন"
-        row = out.setdefault(s["party_id"], {"party": s["party_name"], "০-৩০ দিন": 0, "৩১-৬০ দিন": 0, "৬১-৯০ দিন": 0, "৯০+ দিন": 0, "মোট": 0})
+        row = out.setdefault(s["party_id"], {"_party_id": s["party_id"], "party": s["party_name"], "০-৩০ দিন": 0, "৩১-৬০ দিন": 0, "৬১-৯০ দিন": 0, "৯০+ দিন": 0, "মোট": 0})
         row[bucket] = money(row[bucket] + s["due"]); row["মোট"] = money(row["মোট"] + s["due"])
     con.close(); return {"rows": sorted(out.values(), key=lambda x: -x["মোট"])}
 
@@ -1389,7 +1389,7 @@ def balance_sheet(user=Depends(current_user)):
 def ledger_report(ledger_id: int, user=Depends(current_user)):
     con = db(); led = one(con.execute("SELECT * FROM ledgers WHERE id=?", (ledger_id,)))
     if not led: con.close(); raise HTTPException(404, "Ledger পাওয়া যায়নি")
-    entries = rows(con.execute("""SELECT j.date,j.voucher_no,j.type,j.narration,jl.debit,jl.credit
+    entries = rows(con.execute("""SELECT j.id voucher_id,j.date,j.voucher_no,j.type,j.narration,jl.debit,jl.credit
         FROM journal_lines jl JOIN journal_vouchers j ON j.id=jl.voucher_id
         WHERE jl.ledger_id=? ORDER BY j.date,j.id""", (ledger_id,)))
     bal = money(led["opening_balance"])
@@ -1531,7 +1531,7 @@ def invoice_details(invoice_ref: str, user=Depends(current_user)):
         WHERE s.invoice_no=? OR CAST(s.id AS TEXT)=?""", (invoice_ref, invoice_ref)))
     if not sale:
         con.close(); raise HTTPException(404, "Invoice পাওয়া যায়নি")
-    items = rows(con.execute("""SELECT i.imei1,i.imei2,i.sale_price,i.warranty_end,b.name brand,
+    items = rows(con.execute("""SELECT i.id _imei_id,i.imei1,i.imei2,i.sale_price,i.warranty_end,b.name brand,
         m.name model,v.color,v.ram,v.rom FROM imei_units i
         JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
         JOIN brands b ON b.id=m.brand_id WHERE i.sale_id=? ORDER BY i.id""", (sale["id"],)))
@@ -1862,7 +1862,7 @@ def detail_overview(user=Depends(current_user)):
           COALESCE(SUM(l.opening_balance),0)+COALESCE(SUM(j.debit-j.credit),0) balance
           FROM ledgers l LEFT JOIN (SELECT ledger_id,SUM(debit) debit,SUM(credit) credit FROM journal_lines GROUP BY ledger_id) j
           ON j.ledger_id=l.id WHERE l.is_active=1 GROUP BY l.type""")),
-      "general_ledger": rows(con.execute("""SELECT l.code,l.name,l.type,
+      "general_ledger": rows(con.execute("""SELECT l.id _ledger_id,l.code,l.name,l.type,
           COALESCE(SUM(jl.debit),0) debit,COALESCE(SUM(jl.credit),0) credit
           FROM ledgers l LEFT JOIN journal_lines jl ON jl.ledger_id=l.id
           WHERE l.is_active=1 GROUP BY l.id ORDER BY l.code LIMIT 60""")),
@@ -1909,7 +1909,7 @@ def detail_overview(user=Depends(current_user)):
       "category_summary": rows(con.execute("SELECT category,COUNT(*) items,COALESCE(SUM(stock_qty),0) qty,COALESCE(SUM(stock_qty*purchase_price),0) value FROM products WHERE is_active=1 GROUP BY category")),
       "physical_variance": rows(con.execute("SELECT date,imei1,status,reason FROM stock_adjustments ORDER BY id DESC LIMIT 30")),
       "voucher_list": rows(con.execute("SELECT id,voucher_no,date,type,ref_type,narration FROM journal_vouchers ORDER BY id DESC LIMIT 40")),
-      "ageing_reminders": rows(con.execute("""SELECT p.name party,p.mobile,s.invoice_no,s.date,s.due,
+      "ageing_reminders": rows(con.execute("""SELECT p.id party_id,s.id sale_id,p.name party,p.mobile,s.invoice_no,s.date,s.due,
           CAST(julianday('now')-julianday(s.date) AS INTEGER) age_days
           FROM sales s JOIN parties p ON p.id=s.party_id WHERE s.due>0
           AND julianday('now')-julianday(s.date)>30 ORDER BY age_days DESC LIMIT 30""")),
@@ -2365,13 +2365,13 @@ def report_query(con, group, title, date_from, date_to, branch_id, party_id, sea
             LEFT JOIN journal_vouchers jv ON jv.id=jl.voucher_id AND jv.date BETWEEN ? AND ?
             WHERE l.is_active=1 AND l.name LIKE ? GROUP BY l.id ORDER BY l.code""",(df,dt,like)))
     if any(k in g for k in ["cash","bank","day book","voucher","journal","receipt","payment","contra"]):
-        return rows(con.execute("""SELECT jv.date,jv.voucher_no,jv.type,l.name ledger,jl.debit,jl.credit,jv.narration
+        return rows(con.execute("""SELECT jv.id _voucher_id,l.id _ledger_id,jv.date,jv.voucher_no,jv.type,l.name ledger,jl.debit,jl.credit,jv.narration
             FROM journal_vouchers jv JOIN journal_lines jl ON jl.voucher_id=jv.id
             JOIN ledgers l ON l.id=jl.ledger_id
             WHERE jv.date BETWEEN ? AND ? AND (l.name LIKE ? OR jv.narration LIKE ?)
             ORDER BY jv.date,jv.id LIMIT 1000""",(df,dt,like,like)))
     if any(k in g for k in ["sales","customer","receivable","collection","dispatch","challan","invoice"]):
-        sql="""SELECT s.date,s.invoice_no,p.name party,br.name branch,s.sr_name,s.total,s.discount,s.paid,s.due
+        sql="""SELECT s.id _sale_id,p.id _party_id,s.date,s.invoice_no,p.name party,br.name branch,s.sr_name,s.total,s.discount,s.paid,s.due
             FROM sales s JOIN parties p ON p.id=s.party_id JOIN branches br ON br.id=s.branch_id
             WHERE s.date BETWEEN ? AND ? AND p.name LIKE ?"""
         args=[df,dt,like]
@@ -2379,7 +2379,7 @@ def report_query(con, group, title, date_from, date_to, branch_id, party_id, sea
         if party_id: sql+=" AND s.party_id=?"; args.append(party_id)
         return rows(con.execute(sql+" ORDER BY s.date DESC LIMIT 1000",args))
     if any(k in g for k in ["purchase","supplier","payable","carrier"]):
-        sql="""SELECT p.date,p.invoice_no,pt.name supplier,br.name branch,p.total,p.paid,p.due
+        sql="""SELECT p.id _purchase_id,pt.id _party_id,p.date,p.invoice_no,pt.name supplier,br.name branch,p.total,p.paid,p.due
             FROM purchases p JOIN parties pt ON pt.id=p.supplier_id JOIN branches br ON br.id=p.branch_id
             WHERE p.date BETWEEN ? AND ? AND pt.name LIKE ?"""
         args=[df,dt,like]
@@ -2396,11 +2396,11 @@ def report_query(con, group, title, date_from, date_to, branch_id, party_id, sea
         if branch_id: sql+=" AND i.branch_id=?"; args.append(branch_id)
         result=rows(con.execute(sql+" ORDER BY i.id DESC LIMIT 1000",args))
         if result: return result
-        return rows(con.execute("""SELECT name,category,unit,purchase_price,sale_price,stock_qty,
+        return rows(con.execute("""SELECT id _product_id,name,category,unit,purchase_price,sale_price,stock_qty,
             stock_qty*purchase_price value FROM products WHERE is_active=1 AND name LIKE ?
             ORDER BY category,name""",(like,)))
     if any(k in g for k in ["cheque","pdc","post-dated"]):
-        return rows(con.execute("""SELECT c.receive_date,c.cheque_date,p.name party,c.bank,c.cheque_no,
+        return rows(con.execute("""SELECT p.id _party_id,c.receive_date,c.cheque_date,p.name party,c.bank,c.cheque_no,
             c.amount,c.type,c.status FROM cheques c LEFT JOIN parties p ON p.id=c.party_id
             WHERE c.cheque_date BETWEEN ? AND ? ORDER BY c.cheque_date""",(df,dt)))
     if any(k in g for k in ["budget","cost centre","cost center"]):
@@ -2411,19 +2411,19 @@ def report_query(con, group, title, date_from, date_to, branch_id, party_id, sea
         return rows(con.execute("""SELECT p.month,e.name,e.designation,p.gross,p.deduction,p.advance,p.net,p.status
             FROM payrolls p JOIN employees e ON e.id=p.employee_id ORDER BY p.month DESC"""))
     if any(k in g for k in ["manufacturing","production","consumption","finished","wip"]):
-        return rows(con.execute("""SELECT po.order_no,po.date,pr.name finished,po.qty,po.component_cost,po.unit_cost,po.status
+        return rows(con.execute("""SELECT pr.id _product_id,po.order_no,po.date,pr.name finished,po.qty,po.component_cost,po.unit_cost,po.status
             FROM production_orders po JOIN products pr ON pr.id=po.finished_product_id ORDER BY po.date DESC"""))
     if any(k in g for k in ["vat","mushak","tax"]):
-        return rows(con.execute("""SELECT date,invoice_no,total,discount,paid,due FROM sales
+        return rows(con.execute("""SELECT id _sale_id,date,invoice_no,total,discount,paid,due FROM sales
             WHERE date BETWEEN ? AND ? ORDER BY date""",(df,dt)))
     if any(k in g for k in ["audit","log","user","system","database"]):
         return rows(con.execute("""SELECT a.created_at,u.name user,a.action,a.entity,a.entity_id,a.details
             FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 500"""))
     if any(k in g for k in ["party","dealer","outstanding","ageing","due"]):
-        return rows(con.execute("""SELECT p.type,p.name,p.mobile,p.credit_limit,p.opening_balance,
+        return rows(con.execute("""SELECT p.id _party_id,p.type,p.name,p.mobile,p.credit_limit,p.opening_balance,
             COALESCE((SELECT SUM(due) FROM sales WHERE party_id=p.id AND due>0),0) sales_due
             FROM parties p WHERE p.is_active=1 AND p.name LIKE ? ORDER BY p.type,p.name""",(like,)))
-    return rows(con.execute("""SELECT date,invoice_no,total,paid,due FROM sales
+    return rows(con.execute("""SELECT id _sale_id,date,invoice_no,total,paid,due FROM sales
         WHERE date BETWEEN ? AND ? ORDER BY date DESC LIMIT 500""",(df,dt)))
 
 @app.get("/api/reports-center/catalog")
@@ -2447,7 +2447,7 @@ def reports_run(report_id:int, date_from:str="", date_to:str="", branch_id:int=0
     if data:
         for col in data[0]:
             vals=[r[col] for r in data if isinstance(r.get(col),(int,float))]
-            if vals and col not in ("id",): totals[col]=money(sum(vals))
+            if vals and col not in ("id",) and not col.startswith("_"): totals[col]=money(sum(vals))
     return {"report":rep,"company":company,"rows":data,"totals":totals,
             "filters":{"date_from":date_from,"date_to":date_to,"branch_id":branch_id,
                        "party_id":party_id,"search":search},
@@ -2978,9 +2978,92 @@ def drill_party(party_id: int, user=Depends(current_user)):
     cols = rows(con.execute(
         "SELECT id,date,amount,reference FROM collections WHERE party_id=? ORDER BY date DESC LIMIT 100",
         (party_id,))) if _has_col(con, "collections", "party_id") else []
+    purchases = rows(con.execute(
+        "SELECT id,invoice_no,date,total,paid,due FROM purchases WHERE supplier_id=? ORDER BY date DESC LIMIT 100",
+        (party_id,)))
+    payments = rows(con.execute(
+        "SELECT id,date,amount,head,reference FROM payments WHERE party_id=? ORDER BY date DESC LIMIT 100",
+        (party_id,)))
     ledger_id = p.get("ledger_id")
     con.close()
-    return {"party": p, "sales": sales, "collections": cols, "ledger_id": ledger_id}
+    return {"party": p, "sales": sales, "collections": cols, "purchases": purchases,
+            "payments": payments, "ledger_id": ledger_id,
+            "sales_due": money(sum(money(x["due"]) for x in sales)),
+            "purchase_due": money(sum(money(x["due"]) for x in purchases))}
+
+
+@app.get("/api/drill/sale/{sale_id}")
+def drill_sale(sale_id: int, user=Depends(current_user)):
+    con = db()
+    sale = one(con.execute("""SELECT s.*,p.name party_name,p.mobile party_mobile,br.name branch
+        FROM sales s JOIN parties p ON p.id=s.party_id JOIN branches br ON br.id=s.branch_id
+        WHERE s.id=?""", (sale_id,)))
+    if not sale:
+        con.close(); raise HTTPException(404, "বিক্রয় পাওয়া যায়নি")
+    items = rows(con.execute("""SELECT i.id,i.imei1,i.imei2,i.sale_price,i.cost_price,i.status,i.warranty_end,
+        b.name brand,m.name model,v.color,v.ram,v.rom FROM imei_units i
+        JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
+        JOIN brands b ON b.id=m.brand_id WHERE i.sale_id=?""", (sale_id,)))
+    voucher = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE ref_type='sale' AND ref_id=? ORDER BY id LIMIT 1", (sale_id,)))
+    con.close(); return {"sale": sale, "items": items, "voucher": voucher}
+
+
+@app.get("/api/drill/purchase/{purchase_id}")
+def drill_purchase(purchase_id: int, user=Depends(current_user)):
+    con = db()
+    pur = one(con.execute("""SELECT p.*,pt.name supplier_name,pt.mobile supplier_mobile,br.name branch
+        FROM purchases p JOIN parties pt ON pt.id=p.supplier_id JOIN branches br ON br.id=p.branch_id
+        WHERE p.id=?""", (purchase_id,)))
+    if not pur:
+        con.close(); raise HTTPException(404, "ক্রয় পাওয়া যায়নি")
+    items = rows(con.execute("""SELECT i.id,i.imei1,i.imei2,i.cost_price,i.sale_price,i.status,
+        b.name brand,m.name model,v.color,v.ram,v.rom FROM imei_units i
+        JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
+        JOIN brands b ON b.id=m.brand_id WHERE i.purchase_id=?""", (purchase_id,)))
+    voucher = one(con.execute("SELECT id,voucher_no FROM journal_vouchers WHERE ref_type='purchase' AND ref_id=? ORDER BY id LIMIT 1", (purchase_id,)))
+    con.close(); return {"purchase": pur, "items": items, "voucher": voucher}
+
+
+@app.get("/api/drill/imei/{imei}")
+def drill_imei(imei: str, user=Depends(current_user)):
+    con = db()
+    unit = one(con.execute("""SELECT i.*,b.name brand,m.name model,v.id variant_id,v.color,v.ram,v.rom,br.name branch
+        FROM imei_units i JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
+        JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id
+        WHERE i.imei1=? OR i.imei2=? OR CAST(i.id AS TEXT)=?""", (imei, imei, imei)))
+    if not unit:
+        con.close(); raise HTTPException(404, "IMEI পাওয়া যায়নি")
+    moves = rows(con.execute("SELECT * FROM stock_movements WHERE imei_unit_id=? ORDER BY id", (unit["id"],)))
+    sale = one(con.execute("SELECT id,invoice_no,date,total,due FROM sales WHERE id=?", (unit["sale_id"],))) if unit["sale_id"] else None
+    pur = one(con.execute("SELECT id,invoice_no,date,total,due FROM purchases WHERE id=?", (unit["purchase_id"],))) if unit["purchase_id"] else None
+    con.close(); return {"unit": unit, "movements": moves, "sale": sale, "purchase": pur}
+
+
+@app.get("/api/drill/account/{account_id}")
+def drill_account(account_id: int, user=Depends(current_user)):
+    con = db()
+    acc = one(con.execute("SELECT * FROM accounts WHERE id=?", (account_id,)))
+    if not acc:
+        con.close(); raise HTTPException(404, "হিসাব পাওয়া যায়নি")
+    moves = rows(con.execute("SELECT * FROM account_movements WHERE account_id=? ORDER BY date DESC,id DESC LIMIT 300", (account_id,)))
+    balance = money(money(acc["opening_balance"]) + sum(money(m["amount"]) for m in moves))
+    con.close(); return {"account": acc, "movements": moves, "balance": balance,
+                         "ledger_id": acc.get("ledger_id")}
+
+
+@app.get("/api/drill/variant/{variant_id}")
+def drill_variant(variant_id: int, user=Depends(current_user)):
+    con = db()
+    var = one(con.execute("""SELECT v.*,b.name brand,m.name model FROM variants v
+        JOIN models m ON m.id=v.model_id JOIN brands b ON b.id=m.brand_id WHERE v.id=?""", (variant_id,)))
+    if not var:
+        con.close(); raise HTTPException(404, "Variant পাওয়া যায়নি")
+    units = rows(con.execute("""SELECT i.id,i.imei1,i.imei2,i.status,i.cost_price,i.sale_price,br.name branch
+        FROM imei_units i JOIN branches br ON br.id=i.branch_id WHERE i.variant_id=?
+        ORDER BY i.status,i.id DESC LIMIT 300""", (variant_id,)))
+    con.close(); return {"variant": var, "units": units,
+                         "in_stock": sum(1 for u in units if u["status"] == "in_stock")}
+
 
 
 def _has_col(con, table, col):
