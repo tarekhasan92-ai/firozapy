@@ -15,7 +15,7 @@ jobs:
         run: pip install fastapi uvicorn openpyxl python-multipart pyinstaller
       - name: Build EXE
         run: >
-          pyinstaller --onefile --windowed --noconsole --name MobileDealerERP
+          pyinstaller --onefile --windowed --noconsole --icon app/icon.ico --name MobileDealerERP
           --add-data "app/static;app/static"
           --add-data "app/reports_catalog.json;app"
           --collect-submodules uvicorn
@@ -24,8 +24,11 @@ jobs:
         shell: pwsh
         run: |
           $p = Start-Process -FilePath dist\MobileDealerERP.exe -PassThru
-          Start-Sleep -Seconds 12
-          $r = Invoke-RestMethod http://127.0.0.1:8765/api/health
+          $r = $null
+          foreach ($i in 1..15) {
+            Start-Sleep -Seconds 3
+            try { $r = Invoke-RestMethod http://127.0.0.1:8765/api/health -TimeoutSec 3; break } catch {}
+          }
           Write-Host "Health:" ($r | ConvertTo-Json -Compress)
           Stop-Process -Id $p.Id -Force
           if (-not $r.ok) { exit 1 }

@@ -22,11 +22,10 @@ def main():
     import uvicorn
     from app.main import app
     url = f"http://127.0.0.1:{PORT}"
-    print("=" * 56)
-    print("  Mobile Dealer ERP চলছে:", url)
-    print("  Login: admin / admin123  (প্রথমবার ঢুকে Password বদলে নিন)")
-    print("  বন্ধ করতে এই Window বন্ধ করুন।")
-    print("=" * 56)
+    try:
+        print("Mobile Dealer ERP চলছে:", url)
+    except Exception:
+        pass  # windowed EXE has no console
     threading.Timer(1.5, lambda: webbrowser.open(url)).start()
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 

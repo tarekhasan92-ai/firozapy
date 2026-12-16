@@ -1,1 +1,20 @@
-{"background_color":"#f4f6f4","display":"standalone","icons":[],"name":"Mobile Dealer ERP","short_name":"Dealer ERP","start_url":"/","theme_color":"#14532d"}
+{
+  "background_color": "#f4f6f4",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "name": "Mobile Dealer ERP",
+  "short_name": "Dealer ERP",
+  "start_url": "/",
+  "theme_color": "#14532d"
+}

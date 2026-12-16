@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobile Dealer ERP</title>
 <link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/static/icon-192.png">
 <meta name="theme-color" content="#14532d">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6f4;color:#17231a}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#14532d;color:#fff;font-weight:650}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,sans-serif;background:#f4f6f4;color:#14231a;font-size:15.5px;font-weight:500;line-height:1.55;letter-spacing:.1px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;background:#14532d;color:#fff;font-weight:700;letter-spacing:.2px}
 button.secondary{background:#e7eee8;color:#14532d}button.danger{background:#991b1b}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5cc;border-radius:10px;background:#fff}
-label{font-size:13px;font-weight:650;color:#405047;display:block;margin-bottom:5px}.field{margin-bottom:12px}
+label{font-size:13.5px;font-weight:700;color:#33473a;display:block;margin-bottom:5px}.field{margin-bottom:12px}
 #login{min-height:100vh;display:grid;place-items:center;padding:20px}.card{background:#fff;border:1px solid #dde5dd;border-radius:16px;padding:18px;box-shadow:0 4px 20px #0000000d}
 .login-card{width:min(420px,100%)}.brand{font-size:28px;font-weight:800;color:#14532d}.muted{color:#68766c;font-size:14px}
 #app{display:none;min-height:100vh}aside{width:238px;background:#102a1a;color:#fff;padding:18px;position:fixed;inset:0 auto 0 0;overflow:auto}
-aside .brand{color:#fff;font-size:21px}nav{margin-top:20px;display:grid;grid-template-columns:1fr;gap:5px}nav button{text-align:left;background:transparent;color:#dbe7dd;padding:10px 12px}
+aside .brand{color:#fff;font-size:21px}nav{margin-top:20px;display:grid;grid-template-columns:1fr;gap:5px}nav button{text-align:left;background:transparent;color:#dbe7dd;padding:10px 12px;font-weight:650;font-size:15px}
 nav button.active,nav button:hover{background:#1d4a2d;color:#fff}main{margin-left:238px;padding:22px;max-width:1280px}
 .top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:18px}.top h1{margin:0;font-size:26px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.stat{font-size:26px;font-weight:800;margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-section.page{display:none}section.page.active{display:block}h2{margin-top:0}table{width:100%;border-collapse:collapse;background:#fff}
-th,td{padding:9px;border-bottom:1px solid #e5ebe5;text-align:left;font-size:14px;vertical-align:top}th{background:#eef4ee}
+section.page{display:none}section.page.active{display:block}h1{font-weight:800;letter-spacing:-.3px}h2{margin-top:0;font-size:21px;font-weight:800;letter-spacing:-.2px}h3{font-size:17px;font-weight:750}b,strong{font-weight:750}table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:9px 10px;border-bottom:1px solid #e5ebe5;text-align:left;font-size:14.5px;vertical-align:top}th{background:#e9f2ea;font-weight:800;color:#173d26}td{font-weight:500}
 .table-wrap{overflow:auto;border:1px solid #dde5dd;border-radius:14px;background:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e7eee8;color:#14532d;font-size:12px;font-weight:700}
 .badge.warn{background:#fef3c7;color:#92400e}.toast{position:fixed;right:18px;bottom:18px;background:#17231a;color:#fff;padding:13px 16px;border-radius:12px;display:none;max-width:90vw;z-index:20}
