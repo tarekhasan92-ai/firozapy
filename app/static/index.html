@@ -124,7 +124,7 @@ body.dark .muted{color:#94a3b8}
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.3.1</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.3.2</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -962,14 +962,37 @@ async function refresh(){
   options($('dtRevalVariant'),boot.variants,x=>`${x.brand_name} ${x.model_name} ${x.color||''} ${x.ram||''}/${x.rom||''}`);
   renderMasterLists();await loadDashboard();loadProducts();
 }
+function dashGo(page,title,action,heading){
+  showPage(page,title);
+  if(action)setTimeout(action,60);
+  if(heading)setTimeout(()=>{const t=[...document.querySelectorAll('#page-'+page+' h2,#page-'+page+' h3')].find(x=>x.textContent.includes(heading));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},350);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function dashBrand(brand){
+  showPage('products','প্রোডাক্ট তালিকা');
+  await loadProductList();
+  const sel=$('prodCategory');
+  const match=[...sel.options].find(o=>o.value.toLowerCase().includes(brand.toLowerCase()));
+  if(match){sel.value=match.value;renderProductList();}
+  else{$('prodSearch').value=brand;renderProductList();}
+}
 async function loadDashboard(){
   const d=await api('/api/dashboard');$('todayLine').textContent='তারিখ: '+d.today;
-  const cards=[['আজকের বিক্রয়',money(d.today_sales)],['আজকের আদায়',money(d.today_collection)],['আজকের খরচ',money(d.today_expense)],
-  ['স্টকে ফোন',d.stock_qty+'টি'],['স্টকের মূল্য',money(d.stock_value)],['Dealer/Customer বকেয়া',money(d.dealer_due)],['Supplier বকেয়া',money(d.supplier_due)]];
-  $('dashCards').innerHTML=cards.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="stat">${x[1]}</div></div>`).join('');
-  $('brandStock').innerHTML=table(d.brand_stock.map(x=>({Brand:x.brand,Qty:x.qty,Value:money(x.value)})));
-  $('accountBalances').innerHTML=table(d.accounts.map(x=>({Account:x.name,Type:x.type,Balance:money(x.balance)})));
-  $('recentSales').innerHTML=table(d.recent_sales.map(x=>({Invoice:x.invoice_no,তারিখ:x.date,Party:x.party_name,Total:money(x.total),Due:money(x.due)})));
+  const cards=[
+   ['🧾 আজকের বিক্রয়',money(d.today_sales),"dashGo('reports','Reports',()=>loadReport('sales','reportView'))",'বিক্রয় Report দেখুন'],
+   ['💵 আজকের আদায়',money(d.today_collection),"dashGo('money','Collection ও খরচ')",'Collection Entry'],
+   ['🧮 আজকের খরচ',money(d.today_expense),"dashGo('money','Collection ও খরচ',null,'Expense / Payment')",'খরচ Entry'],
+   ['📦 স্টকে ফোন',d.stock_qty+'টি',"dashGo('products','প্রোডাক্ট তালিকা')",'প্রোডাক্ট তালিকা'],
+   ['💰 স্টকের মূল্য',money(d.stock_value),"dashGo('stock','Stock ও IMEI')",'Current Stock'],
+   ['👥 Dealer/Customer বকেয়া',money(d.dealer_due),"dashGo('reports','Reports',()=>loadReport('due','reportView'))",'Dealer বকেয়া Report'],
+   ['🏭 Supplier বকেয়া',money(d.supplier_due),"dashGo('reports','Reports',()=>loadReport('supplier-due','reportView'))",'Supplier বকেয়া Report'],
+   ['📒 Daily Ledger','ইজা • জমা • খরচ',"dashGo('ledger','Daily Ledger')",'আজকের খাতা'],
+   ['🛒 Purchase','নতুন ক্রয় Entry',"dashGo('purchase','Purchase')",'Purchase Entry'],
+   ['🖨️ Report Center','324 Report',"dashGo('reportcenter','Report Center (324)')",'সব Report']];
+  $('dashCards').innerHTML=cards.map(x=>`<div class="card dash-card" role="button" tabindex="0" title="${x[3]}" onclick="${x[2]}" onkeydown="if(event.key==='Enter')${x[2]}"><div class="muted">${x[0]}</div><div class="stat">${x[1]}</div><div class="dash-go">${x[3]} →</div></div>`).join('');
+  $('brandStock').innerHTML=table(d.brand_stock.map(x=>({Brand:`<a href="#" onclick="event.preventDefault();dashBrand('${String(x.brand).replace(/'/g,'')}')">${x.brand}</a>`,Qty:x.qty,Value:money(x.value)})));
+  $('accountBalances').innerHTML=table(d.accounts.map(x=>({Account:`<a href="#" onclick="event.preventDefault();dashGo('accounts','Accounts ও Payroll')">${x.name}</a>`,Type:x.type,Balance:money(x.balance)})));
+  $('recentSales').innerHTML=table(d.recent_sales.map(x=>({Invoice:`<a href="#" onclick="event.preventDefault();dashGo('sale','Sales / POS',()=>{$('reprintRef').value='${x.invoice_no}'})">${x.invoice_no}</a>`,তারিখ:x.date,Party:x.party_name,Total:money(x.total),Due:money(x.due)})));
 }
 function table(rows){
   if(!rows||!rows.length)return '<p class="muted">কোনো তথ্য নেই।</p>';
