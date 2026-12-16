@@ -134,7 +134,7 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.4</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.5.0</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -1015,6 +1015,30 @@ function toggleCard(h,btn){
 const _showPage=showPage;
 showPage=function(id,title){_showPage(id,title);setTimeout(initCollapsible,50);};
 
+
+// ---- CRUD helpers ----
+function crudBtns(table,id,fields,refreshFn){
+  return `<button class="secondary" onclick="crudEdit('${table}',${id},${JSON.stringify(fields).replace(/"/g,'&quot;')},'${refreshFn}')">✏️ Edit</button> `+
+         `<button class="danger" onclick="crudDelete('${table}',${id},'${refreshFn}')">🗑️</button>`;
+}
+async function crudEdit(table,id,fields,refreshFn){
+  const body={};
+  for(const [key,label,current] of fields){
+    const v=prompt(label,current??'');
+    if(v===null)return;
+    body[key]=isNaN(Number(v))||v===''||/[a-zA-Z\u0980-\u09FF]/.test(v)?v:Number(v);
+  }
+  try{await api(`/api/crud/${table}/${id}`,{method:'PATCH',body:JSON.stringify(body)});
+    toast('হালনাগাদ হয়েছে ✓');if(window[refreshFn])await window[refreshFn]();else await refresh();
+  }catch(e){toast(e.message)}
+}
+async function crudDelete(table,id,refreshFn){
+  if(!confirm('নিশ্চিত Delete করবেন? (মালিকের অনুমতি লাগবে)'))return;
+  try{await api(`/api/crud/${table}/${id}`,{method:'DELETE'});
+    toast('Delete হয়েছে ✓');if(window[refreshFn])await window[refreshFn]();else await refresh();
+  }catch(e){toast(e.message)}
+}
+
 // ---- Drilldown (360°) ----
 let drillStack=[],drillCurrent=null;
 function drillLink(label,fn){return `<a href="#" class="drill-link" onclick="event.preventDefault();${fn}">${label}</a>`}
@@ -1225,10 +1249,10 @@ async function saveMaster(){
 function renderMasterLists(){
   if(!boot)return;
   $('masterLists').innerHTML=
-   '<h3>Branch</h3>'+table(boot.branches.map(x=>({ID:x.id,নাম:x.name,ধরন:x.type})))+
-   '<h3>Brand / Model / Variant</h3>'+table(boot.variants.map(x=>({ID:x.id,Brand:x.brand_name,Model:drillLink(x.model_name,`drillVariant(${x.id})`),Variant:`${x.color} ${x.ram}/${x.rom}`,Dealer:money(x.dealer_price),Retail:money(x.retail_price)})))+
-   '<h3>Party</h3>'+table(boot.parties.map(x=>({ID:x.id,ধরন:x.type,নাম:drillLink(x.name,`drillParty(${x.id})`),মোবাইল:x.mobile,Limit:money(x.credit_limit)})))+
-   '<h3>Account</h3>'+table(boot.accounts.map(x=>({ID:x.id,ধরন:x.type,নাম:drillLink(x.name,`drillAccount(${x.id})`)})));
+   '<h3>Branch</h3>'+table(boot.branches.map(x=>({ID:x.id,নাম:x.name,ধরন:x.type,কাজ:crudBtns('branches',x.id,[['name','নাম',x.name],['type','ধরন',x.type],['address','ঠিকানা',x.address||''],['phone','মোবাইল',x.phone||'']],'refresh')})))+
+   '<h3>Brand / Model / Variant</h3>'+table(boot.variants.map(x=>({ID:x.id,Brand:x.brand_name,Model:drillLink(x.model_name,`drillVariant(${x.id})`),Variant:`${x.color} ${x.ram}/${x.rom}`,Dealer:money(x.dealer_price),Retail:money(x.retail_price),কাজ:crudBtns('variants',x.id,[['color','Color',x.color],['ram','RAM',x.ram],['rom','ROM',x.rom],['purchase_price','ক্রয়মূল্য',x.purchase_price],['dealer_price','Dealer মূল্য',x.dealer_price],['retail_price','Retail মূল্য',x.retail_price]],'refresh')})))+
+   '<h3>Party</h3>'+table(boot.parties.map(x=>({ID:x.id,ধরন:x.type,নাম:drillLink(x.name,`drillParty(${x.id})`),মোবাইল:x.mobile,Limit:money(x.credit_limit),কাজ:crudBtns('parties',x.id,[['name','নাম',x.name],['mobile','মোবাইল',x.mobile||''],['area','এলাকা',x.area||''],['credit_limit','Credit Limit',x.credit_limit]],'refresh')})))+
+   '<h3>Account</h3>'+table(boot.accounts.map(x=>({ID:x.id,ধরন:x.type,নাম:drillLink(x.name,`drillAccount(${x.id})`),কাজ:crudBtns('accounts',x.id,[['name','হিসাবের নাম',x.name],['account_no','Account নম্বর',x.account_no||''],['opening_balance','শুরুর জের',x.opening_balance]],'refresh')})));
 }
 async function savePurchase(){
   const cost=Number($('purCost').value||0);
@@ -1447,7 +1471,7 @@ async function balanceSheet(){
 }
 async function chartList(){
   try{const d=await api('/api/accounts/chart');currentRows=d;
-    $('acctView').innerHTML='<h2>Chart of Accounts</h2>'+table(d.map(x=>({ID:x.id,Code:x.code,Ledger:drillLink(x.name,`drillLedger(${x.id})`),ধরন:x.type,শুরুর_জের:money(x.opening_balance)})));
+    $('acctView').innerHTML='<h2>Chart of Accounts</h2>'+table(d.map(x=>({ID:x.id,Code:x.code,Ledger:drillLink(x.name,`drillLedger(${x.id})`),ধরন:x.type,শুরুর_জের:money(x.opening_balance),কাজ:crudBtns('ledgers',x.id,[['name','Ledger নাম',x.name],['opening_balance','শুরুর জের',x.opening_balance]],'chartList')})));
   }catch(e){toast(e.message)}
 }
 async function journalList(){
@@ -1482,7 +1506,7 @@ async function ledgerReport(){
 async function loadEmployees(){
   try{const d=await api('/api/employees');
     options($('attEmployee'),d,x=>x.name+' ('+(x.designation||'')+')');
-    $('empView').innerHTML=table(d.map(x=>({ID:x.id,নাম:x.name,পদবি:x.designation,মূল_বেতন:money(x.basic_salary),ভাতা:money(x.allowance)})));
+    $('empView').innerHTML=table(d.map(x=>({ID:x.id,নাম:x.name,পদবি:x.designation,মূল_বেতন:money(x.basic_salary),ভাতা:money(x.allowance),কাজ:crudBtns('employees',x.id,[['name','নাম',x.name],['designation','পদবি',x.designation||''],['mobile','মোবাইল',x.mobile||''],['basic_salary','মূল বেতন',x.basic_salary],['allowance','ভাতা',x.allowance]],'loadEmployees')})));
   }catch(e){}
 }
 async function saveEmployee(){
@@ -1708,7 +1732,11 @@ document.addEventListener('focusin',e=>{
 async function loadAdvanced(){
   try{const d=await api('/api/advanced/overview');
   $('lockInfo').textContent=d.lock_until?('Data Lock: '+d.lock_until+' পর্যন্ত'):'Data Lock নেই';
-  $('advPriceHistory').innerHTML='<h3>মূল্য বদলের ইতিহাস</h3>'+table(d.price_history.map(x=>({Brand:x.brand,Model:x.model,Dealer:money(x.dealer_price),Retail:money(x.retail_price),তারিখ:x.effective_date})));
+  $('advPriceHistory').innerHTML='<h3>বর্তমান Price List (Edit দিয়ে মূল্য বদলান)</h3>'+
+  table((boot?boot.variants:[]).map(x=>({Brand:x.brand_name,Model:x.model_name,Variant:`${x.color} ${x.ram}/${x.rom}`,
+    ক্রয়:money(x.purchase_price),Dealer:money(x.dealer_price),Retail:money(x.retail_price),
+    কাজ:crudBtns('variants',x.id,[['purchase_price','ক্রয়মূল্য',x.purchase_price],['dealer_price','Dealer মূল্য',x.dealer_price],['retail_price','Retail মূল্য',x.retail_price]],'loadAdvanced')})))+
+  '<h3>মূল্য বদলের ইতিহাস</h3>'+table(d.price_history.map(x=>({Brand:x.brand,Model:x.model,Dealer:money(x.dealer_price),Retail:money(x.retail_price),তারিখ:x.effective_date})));
   $('advOrders').innerHTML='<h3>Order তালিকা</h3>'+table(d.orders.map(x=>({নম্বর:x.order_no,ধরন:x.type,Party:x.party_name||'',পণ্য:x.items,টাকা:money(x.amount),Status:x.status,
     কাজ:`<button class="secondary" onclick="advOrderStatus(${x.id},'approved')">Approve</button> <button class="secondary" onclick="advOrderStatus(${x.id},'delivered')">Delivered</button> <button class="secondary" onclick="advOrderStatus(${x.id},'cancelled')">Cancel</button>`})));
   $('advAdjustments').innerHTML='<h3>সাম্প্রতিক Adjustment</h3>'+table(d.adjustments.map(x=>({তারিখ:x.date,IMEI:x.imei1,অবস্থা:x.status,কারণ:x.reason})));
@@ -1954,7 +1982,7 @@ function renderProductList(){
   $('prodSummary').innerHTML=`<p><b>${rows.length}</b>টি প্রোডাক্ট • মোট Stock <b>${qty.toLocaleString()}</b> পিস • Stock মূল্য <b>${money(val)}</b> টাকা</p>`;
   $('productListView').innerHTML=rows.length?table(rows.map((x,i)=>({'#':i+1,প্রোডাক্ট:drillLink(x.name,`drillProduct(${x.id})`),
     'Category/Brand':x.category||'',Stock:x.stock_qty,ক্রয়মূল্য:money(x.purchase_price),
-    বিক্রয়মূল্য:money(x.sale_price),'Stock মূল্য':money((x.stock_qty||0)*(x.purchase_price||0))})))
+    বিক্রয়মূল্য:money(x.sale_price),'Stock মূল্য':money((x.stock_qty||0)*(x.purchase_price||0)),কাজ:crudBtns('products',x.id,[['name','প্রোডাক্টের নাম',x.name],['category','Category/Brand',x.category],['stock_qty','Stock পরিমাণ',x.stock_qty],['purchase_price','ক্রয়মূল্য',x.purchase_price],['sale_price','বিক্রয়মূল্য',x.sale_price]],'loadProductList')})))
     :'<p>কোনো প্রোডাক্ট পাওয়া যায়নি।</p>';
 }
 function exportProductCsv(){

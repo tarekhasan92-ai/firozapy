@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.4.4")
+app = FastAPI(title="Mobile Dealer ERP", version="1.5.0")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -3081,3 +3081,58 @@ def _has_col(con, table, col):
         return col in [r["name"] for r in rows(con.execute(f"PRAGMA table_info({table})"))]
     except Exception:
         return False
+
+
+# ---------- CRUD (edit / delete) ----------
+CRUD_TABLES = {
+    "products": ["name", "category", "unit", "purchase_price", "sale_price", "stock_qty", "reorder_level"],
+    "parties": ["type", "name", "mobile", "address", "area", "credit_limit"],
+    "branches": ["name", "type", "address", "phone"],
+    "brands": ["name"],
+    "models": ["name", "warranty_months"],
+    "variants": ["color", "ram", "rom", "purchase_price", "dealer_price", "retail_price"],
+    "accounts": ["type", "name", "account_no", "opening_balance"],
+    "ledgers": ["name", "type", "opening_balance"],
+    "employees": ["name", "designation", "mobile", "basic_salary", "allowance"],
+}
+
+
+@app.patch("/api/crud/{table}/{row_id}")
+async def crud_update(table: str, row_id: int, request: Request, user=Depends(current_user)):
+    if table not in CRUD_TABLES:
+        raise HTTPException(404, "এই তালিকায় Edit নেই")
+    d = await request.json(); con = db()
+    fields = {k: d[k] for k in CRUD_TABLES[table] if k in d and d[k] is not None}
+    if not fields:
+        con.close(); raise HTTPException(400, "বদলানোর মতো তথ্য নেই")
+    if "name" in fields and not str(fields["name"]).strip():
+        con.close(); raise HTTPException(400, "নাম খালি রাখা যাবে না")
+    sets = ",".join(f"{k}=?" for k in fields)
+    con.execute(f"UPDATE {table} SET {sets} WHERE id=?", (*fields.values(), row_id))
+    if table == "variants" and ("dealer_price" in fields or "retail_price" in fields):
+        try:
+            ensure_adv(con)
+            v = one(con.execute("SELECT dealer_price,retail_price FROM variants WHERE id=?", (row_id,)))
+            con.execute("INSERT INTO price_history(variant_id,dealer_price,retail_price,effective_date,created_by,created_at) VALUES(?,?,?,?,?,?)",
+                        (row_id, v["dealer_price"], v["retail_price"], date.today().isoformat(), user["id"], now()))
+        except Exception:
+            pass
+    audit(con, user, "update", table, row_id, str(fields)[:200]); con.commit(); con.close()
+    return {"ok": True}
+
+
+@app.delete("/api/crud/{table}/{row_id}")
+def crud_delete(table: str, row_id: int, user=Depends(current_user)):
+    if table not in CRUD_TABLES:
+        raise HTTPException(404, "এই তালিকায় Delete নেই")
+    require_owner(user); con = db()
+    cols = [r["name"] for r in rows(con.execute(f"PRAGMA table_info({table})"))]
+    if "is_active" in cols:
+        con.execute(f"UPDATE {table} SET is_active=0 WHERE id=?", (row_id,))
+    else:
+        try:
+            con.execute(f"DELETE FROM {table} WHERE id=?", (row_id,))
+        except Exception:
+            con.close(); raise HTTPException(400, "এই তথ্যের সঙ্গে লেনদেন জড়িত, Delete করা যাবে না")
+    audit(con, user, "delete", table, row_id, ""); con.commit(); con.close()
+    return {"ok": True}
