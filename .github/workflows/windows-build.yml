@@ -15,7 +15,7 @@ jobs:
         run: pip install fastapi uvicorn openpyxl python-multipart pyinstaller
       - name: Build EXE
         run: >
-          pyinstaller --onefile --name MobileDealerERP
+          pyinstaller --onefile --windowed --noconsole --name MobileDealerERP
           --add-data "app/static;app/static"
           --add-data "app/reports_catalog.json;app"
           --collect-submodules uvicorn

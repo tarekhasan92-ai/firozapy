@@ -146,7 +146,7 @@ body.dark .muted{color:#94a3b8}
 <main>
   <div class="top"><div class="row" style="flex-wrap:nowrap"><button id="menuBtn" class="secondary" onclick="toggleSidebar()" aria-label="মেনু">☰</button><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="todayLine"></div></div></div>
   <div class="row"><span id="netBadge" class="badge">Online</span><span id="queueBadge" class="badge warn">Offline Queue: 0</span>
-  <button class="secondary" onclick="syncQueue()">Sync করুন</button><button class="secondary" onclick="toggleShortcuts()">⌨ Shortcut (F1)</button><button class="secondary" onclick="logout()">Logout</button></div></div>
+  <button class="secondary" onclick="syncQueue()">Sync করুন</button><button class="secondary" onclick="toggleShortcuts()">⌨ Shortcut (F1)</button><button class="secondary" onclick="logout()">Logout</button><button class="danger" id="shutdownBtn" style="display:none" onclick="shutdownSoftware()">⏻ Software বন্ধ করুন</button></div></div>
 
   <section id="page-dashboard" class="page active">
     <div class="grid" id="dashCards"></div>
@@ -649,6 +649,7 @@ body.dark .muted{color:#94a3b8}
         <div class="field"><label>তারিখ পর্যন্ত</label><input id="rcTo" type="date"></div>
         <div class="field"><label>Branch/Shop</label><select id="rcBranch"><option value="0">সব Branch</option></select></div>
         <div class="field"><label>Party</label><select id="rcParty"><option value="0">সব Party</option></select></div>
+        <div class="field"><label>Report Group</label><select id="rcGroup" onchange="filterReportCatalog()"><option value="">সব Group</option></select></div>
         <div class="field"><label>তথ্য Search</label><input id="rcDataSearch" placeholder="নাম / IMEI / Ledger"></div>
         <div class="field"><label>ছাপার ধরন</label><select id="rcOrientation">
           <option value="portrait">A4 Portrait (লম্বা)</option>
@@ -657,8 +658,9 @@ body.dark .muted{color:#94a3b8}
       </div>
       <div id="rcCatalog"></div>
     </div>
-    <div class="card"><h2 id="rcTitle">Report ফলাফল</h2>
+    <div class="card" id="rcResultCard" style="display:none;border:2px solid var(--accent,#14532d)"><h2 id="rcTitle">Report ফলাফল</h2>
       <div class="row">
+        <button class="secondary" onclick="closeReportResult()">⬅ Report তালিকায় ফিরুন</button>
         <button onclick="printReportCenter()">🖨️ Print / PDF</button>
         <button class="secondary" onclick="exportReportCsv()">CSV Export</button>
         <button class="secondary" onclick="saveReportTemplate()">Print Template সংরক্ষণ</button>
@@ -827,6 +829,12 @@ async function login(){
   }catch(e){toast(e.message)}
 }
 function logout(){localStorage.removeItem('erp_token');location.reload()}
+async function shutdownSoftware(){
+  if(!confirm('Software বন্ধ করবেন? সব Entry সংরক্ষিত আছে।'))return;
+  try{await api('/api/shutdown',{method:'POST',body:'{}'})}catch(e){}
+  document.body.innerHTML='<div style="display:grid;place-items:center;min-height:100vh;font-family:sans-serif"><div style="text-align:center"><h2>Mobile Dealer ERP বন্ধ হয়েছে</h2><p>আবার চালাতে Desktop-এর MobileDealerERP আইকনে Double-click করুন। এই Tab বন্ধ করতে পারেন।</p></div></div>';
+}
+fetch('/api/health').then(r=>r.json()).then(d=>{if(d.desktop)$('shutdownBtn').style.display=''}).catch(()=>{});
 function showPage(id,title){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+id).classList.add('active');
   $('pageTitle').textContent=title;
@@ -1731,7 +1739,7 @@ document.addEventListener('keydown',e=>{
 let rcCatalogData=null, rcCurrent=null;
 async function loadReportCenter(){
   try{
-    if(!rcCatalogData)rcCatalogData=await api('/api/reports-center/catalog');
+    if(!rcCatalogData){rcCatalogData=await api('/api/reports-center/catalog');$('rcGroup').innerHTML='<option value="">সব Group</option>'+rcCatalogData.groups.map(g=>`<option>${g.group}</option>`).join('');}
     filterReportCatalog();loadApprovals();loadSecurity();
   }catch(e){toast(e.message)}
 }
@@ -1739,15 +1747,24 @@ function filterReportCatalog(){
   if(!rcCatalogData)return;
   const q=($('rcSearch').value||'').toLowerCase();
   let html='';
+  const gf=$('rcGroup').value;
   for(const g of rcCatalogData.groups){
+    if(gf&&g.group!==gf)continue;
     const reps=g.reports.filter(r=>!q||(g.group+' '+r.title+' '+r.file).toLowerCase().includes(q));
     if(!reps.length)continue;
-    html+=`<h3>${g.group} (${reps.length})</h3><div class="row">`+
-      reps.map(r=>`<button class="secondary" onclick="runReportCenter(${r.id})" title="${r.file}">${r.title}</button>`).join('')+'</div>';
+    html+=`<h3>${g.group} (${reps.length})</h3>`+
+      reps.map(r=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid #ddd;padding:7px 2px">
+        <span><b>${r.title}</b><br><small class="muted">${r.file}</small></span>
+        <button onclick="runReportCenter(${r.id})">▶ Report খুলুন</button></div>`).join('');
   }
   $('rcCatalog').innerHTML=html||'<p class="muted">কোনো Report মিলল না।</p>';
 }
+function closeReportResult(){$('rcResultCard').style.display='none';window.scrollTo({top:0,behavior:'smooth'})}
 async function runReportCenter(id){
+  $('rcResultCard').style.display='block';
+  $('rcTitle').textContent='Report তৈরি হচ্ছে…';
+  $('rcResult').innerHTML='<p class="muted">অপেক্ষা করুন, তথ্য আনা হচ্ছে…</p>';
+  $('rcResultCard').scrollIntoView({behavior:'smooth'});
   try{
     const params=new URLSearchParams({date_from:$('rcFrom').value,date_to:$('rcTo').value,
       branch_id:$('rcBranch').value,party_id:$('rcParty').value,search:$('rcDataSearch').value});
@@ -1756,8 +1773,10 @@ async function runReportCenter(id){
     const totals=Object.entries(rcCurrent.totals||{})
       .map(([k,v])=>`<span class="badge">${k}: ${money(v)}</span>`).join(' ');
     $('rcResult').innerHTML=`<p class="muted">${rcCurrent.rows.length}টি লাইন • তৈরি: ${rcCurrent.generated_at}</p>`+
-      (totals?`<p>${totals}</p>`:'')+table(rcCurrent.rows.slice(0,300));
-    $('rcResult').scrollIntoView({behavior:'smooth'});
+      (totals?`<p>${totals}</p>`:'')+
+      (rcCurrent.rows.length?table(rcCurrent.rows.slice(0,300))
+        :`<div class="card"><h3>এই Report-এ কোনো তথ্য পাওয়া যায়নি</h3>
+          <p class="muted">কারণ হতে পারে: (১) এই ধরনের Entry এখনো করা হয়নি, (২) তারিখের Filter-এ তথ্য বাইরে পড়েছে, (৩) নতুন Database-এ আসল ডেটা এখনো Import হয়নি। তারিখ খালি রেখে আবার চেষ্টা করুন, অথবা অন্য Report খুলুন।</p></div>`);
   }catch(e){toast(e.message)}
 }
 function printReportCenter(){

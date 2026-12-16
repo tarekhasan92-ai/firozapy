@@ -15,6 +15,7 @@ def data_dir():
     return base
 
 os.environ.setdefault("ERP_DB", str(data_dir() / "erp.db"))
+os.environ["ERP_DESKTOP"] = "1"
 PORT = int(os.environ.get("ERP_PORT", "8765"))
 
 def main():

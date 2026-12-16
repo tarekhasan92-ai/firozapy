@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.1.0")
+app = FastAPI(title="Mobile Dealer ERP", version="1.2.0")
 
 
 def db():
@@ -2794,7 +2794,7 @@ async def depreciation_run(request: Request, user=Depends(current_user)):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "app": "Mobile Dealer ERP", "version": app.version, "time": now()}
+    return {"ok": True, "app": "Mobile Dealer ERP", "version": app.version, "time": now(), "desktop": os.environ.get("ERP_DESKTOP") == "1"}
 
 
 @app.get("/")
@@ -2803,3 +2803,17 @@ def index():
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.post("/api/shutdown")
+def shutdown(user=Depends(current_user)):
+    """Desktop EXE only: cleanly stop the software from inside the UI."""
+    if os.environ.get("ERP_DESKTOP") != "1":
+        raise HTTPException(403, "শুধু Desktop Software-এ প্রযোজ্য")
+    if user["role"] not in ("owner", "admin"):
+        raise HTTPException(403, "শুধু মালিক বন্ধ করতে পারবেন")
+    import threading, time as _t
+    def _stop():
+        _t.sleep(0.6); os._exit(0)
+    threading.Thread(target=_stop, daemon=True).start()
+    return {"ok": True, "message": "Software বন্ধ হচ্ছে"}
