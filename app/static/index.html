@@ -219,7 +219,30 @@ body.dark .muted{color:#94a3b8}
     <div id="stockReport"></div>
   </section>
 
-  <section id="page-money" class="page"><div class="two">
+  <section id="page-products" class="page">
+<div class="card"><h2>📦 প্রোডাক্ট তালিকা (Product List)</h2>
+<p class="muted">সব Company/Brand-এর সব প্রোডাক্ট এক জায়গায় — নাম, Category/Brand, Stock পরিমাণ, ক্রয়মূল্য ও মোট Stock মূল্য।</p>
+<div class="three">
+<div class="field"><label>খুঁজুন (নাম লিখুন)</label><input id="prodSearch" oninput="renderProductList()" placeholder="যেমন: Spark, A70, Note"></div>
+<div class="field"><label>Category / Brand</label><select id="prodCategory" onchange="renderProductList()"><option value="">সব Category</option></select></div>
+<div class="field"><label>Stock অবস্থা</label><select id="prodStockFilter" onchange="renderProductList()">
+<option value="">সব প্রোডাক্ট</option><option value="in">Stock আছে</option><option value="out">Stock নেই (০)</option><option value="low">Low Stock</option></select></div>
+</div>
+<div class="row"><button onclick="loadProductList()">↻ আবার Load করুন</button>
+<button class="secondary" onclick="exportProductCsv()">⬇ CSV Download</button>
+<button class="secondary" onclick="window.print()">🖨️ Print</button></div>
+<div id="prodSummary"></div></div>
+<div class="card"><div id="productListView">Load হচ্ছে…</div></div>
+<div class="card"><h2>➕ নতুন প্রোডাক্ট যোগ করুন</h2><div class="three">
+<div class="field"><label>প্রোডাক্টের নাম</label><input id="newProdName"></div>
+<div class="field"><label>Category / Brand</label><input id="newProdCategory" placeholder="যেমন: Tecno - Smartphone"></div>
+<div class="field"><label>Stock পরিমাণ</label><input id="newProdStock" type="number" min="0" value="0"></div>
+<div class="field"><label>ক্রয়মূল্য</label><input id="newProdBuy" type="number" min="0" value="0"></div>
+<div class="field"><label>বিক্রয়মূল্য</label><input id="newProdSell" type="number" min="0" value="0"></div>
+</div><button onclick="saveNewProduct()">প্রোডাক্ট সংরক্ষণ করুন</button></div>
+</section>
+
+<section id="page-money" class="page"><div class="two">
     <div class="card"><h2>Collection Entry</h2>
       <div class="field"><label>Dealer/Customer</label><select id="colParty"></select></div>
       <div class="field"><label>Branch/Shop</label><select id="colBranch"></select></div>
@@ -838,7 +861,7 @@ let token=localStorage.getItem('erp_token')||'', boot=null, currentRows=[];
 const $=id=>document.getElementById(id);
 const money=n=>'৳ '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
-const pages=[['dashboard','Dashboard'],['master','Master Data'],['purchase','Purchase'],['sale','Sales / POS'],['stock','Stock ও IMEI'],['money','Collection ও খরচ'],['ledger','Daily Ledger'],['reports','Reports'],['more','আরও সুবিধা'],['accounts','Accounts ও Payroll'],['advanced','Advanced সুবিধা'],['detail','বিস্তারিত Feature'],['reportcenter','Report Center (324)'],['features','আরও Feature'],['sync','Offline Sync'],['settings','⚙️ Settings']];
+const pages=[['dashboard','Dashboard'],['master','Master Data'],['purchase','Purchase'],['sale','Sales / POS'],['stock','Stock ও IMEI'],['products','📦 প্রোডাক্ট তালিকা'],['money','Collection ও খরচ'],['ledger','Daily Ledger'],['reports','Reports'],['more','আরও সুবিধা'],['accounts','Accounts ও Payroll'],['advanced','Advanced সুবিধা'],['detail','বিস্তারিত Feature'],['reportcenter','Report Center (324)'],['features','আরও Feature'],['sync','Offline Sync'],['settings','⚙️ Settings']];
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4200)}
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(opts.headers||{})}});
@@ -893,6 +916,7 @@ function showPage(id,title){
   $('pageTitle').textContent=title;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   if(id==='stock')loadReport('stock','stockReport');
+  if(id==='products')loadProductList();
   if(id==='ledger')loadLedger();
   if(id==='reports')loadReport('sales','reportView');
   if(id==='more'){loadNotifications();loadProducts();loadCheques();loadJobs();}
@@ -1678,6 +1702,52 @@ async function fnProductionReport(){try{const d=await api('/api/final/production
 
 
 
+
+// ---- Product List page ----
+let allProducts=[];
+async function loadProductList(){
+  try{
+    allProducts=await api('/api/products');
+    const cats=[...new Set(allProducts.map(x=>x.category||'অন্যান্য'))].sort();
+    $('prodCategory').innerHTML='<option value="">সব Category</option>'+cats.map(c=>`<option>${c}</option>`).join('');
+    renderProductList();
+  }catch(e){toast(e.message)}
+}
+function filteredProducts(){
+  const q=($('prodSearch').value||'').toLowerCase(), cat=$('prodCategory').value, f=$('prodStockFilter').value;
+  return allProducts.filter(x=>
+    (!q||x.name.toLowerCase().includes(q)) &&
+    (!cat||(x.category||'অন্যান্য')===cat) &&
+    (!f||(f==='in'&&x.stock_qty>0)||(f==='out'&&!(x.stock_qty>0))||(f==='low'&&x.stock_qty>0&&x.stock_qty<=(x.reorder_level||5))));
+}
+function renderProductList(){
+  const rows=filteredProducts();
+  const qty=rows.reduce((a,x)=>a+(x.stock_qty||0),0);
+  const val=rows.reduce((a,x)=>a+(x.stock_qty||0)*(x.purchase_price||0),0);
+  $('prodSummary').innerHTML=`<p><b>${rows.length}</b>টি প্রোডাক্ট • মোট Stock <b>${qty.toLocaleString()}</b> পিস • Stock মূল্য <b>${money(val)}</b> টাকা</p>`;
+  $('productListView').innerHTML=rows.length?table(rows.map((x,i)=>({'#':i+1,প্রোডাক্ট:x.name,
+    'Category/Brand':x.category||'',Stock:x.stock_qty,ক্রয়মূল্য:money(x.purchase_price),
+    বিক্রয়মূল্য:money(x.sale_price),'Stock মূল্য':money((x.stock_qty||0)*(x.purchase_price||0))})))
+    :'<p>কোনো প্রোডাক্ট পাওয়া যায়নি।</p>';
+}
+function exportProductCsv(){
+  const rows=filteredProducts();
+  const csv='Product,Category,Stock,Purchase Price,Sale Price,Stock Value\n'+rows.map(x=>
+    [x.name,x.category||'',x.stock_qty,x.purchase_price,x.sale_price,(x.stock_qty||0)*(x.purchase_price||0)]
+    .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download='product-list.csv';a.click();
+}
+async function saveNewProduct(){
+  if(!$('newProdName').value.trim()){toast('প্রোডাক্টের নাম দিন');return}
+  try{await api('/api/products',{method:'POST',body:JSON.stringify({
+    name:$('newProdName').value.trim(),category:$('newProdCategory').value.trim(),
+    stock_qty:Number($('newProdStock').value||0),purchase_price:Number($('newProdBuy').value||0),
+    sale_price:Number($('newProdSell').value||0)})});
+    toast('প্রোডাক্ট যোগ হয়েছে ✓');$('newProdName').value='';loadProductList();
+  }catch(e){toast(e.message)}
+}
+
 // ---- Settings page (all configuration in one place) ----
 const SET_KEYS=['company_name','company_address','company_mobile','company_email','company_tin',
 'company_trade_licence','fy_start_month','opt_currency_symbol','opt_language','opt_date_format',
@@ -1741,7 +1811,7 @@ let sidebarTimer=null;
 const menuGroups=[
  ['প্রধান',[['dashboard','🏠','Dashboard'],['master','🗂️','Master Data']]],
  ['বিক্রয় ও ক্রয়',[['purchase','🛒','Purchase'],['sale','🧾','Sales / POS'],
-   ['stock','📦','Stock ও IMEI'],['money','💵','Collection ও খরচ']]],
+   ['stock','📦','Stock ও IMEI'],['products','🗃️','প্রোডাক্ট তালিকা'],['money','💵','Collection ও খরচ']]],
  ['হিসাব ও Report',[['ledger','📒','Daily Ledger'],['reports','📊','Reports'],
    ['accounts','🏦','Accounts ও Payroll']]],
  ['ব্যবস্থাপনা',[['more','✨','আরও সুবিধা'],['advanced','🚀','Advanced সুবিধা'],
