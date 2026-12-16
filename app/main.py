@@ -35,7 +35,95 @@ DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 app = FastAPI(title="Mobile Dealer ERP", version="1.3.0")
 
 
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
+class _PgRow(dict):
+    """Row supporting both r['col'] and r[0] like sqlite3.Row."""
+    def __init__(self, cols, vals):
+        super().__init__(zip(cols, vals)); self._vals = list(vals)
+    def __getitem__(self, k):
+        return self._vals[k] if isinstance(k, int) else super().__getitem__(k)
+
+class _PgCursor:
+    def __init__(self, cur, lastrowid=None):
+        self._cur = cur; self.lastrowid = lastrowid
+        self.rowcount = cur.rowcount if cur else 0
+    def fetchone(self):
+        if not self._cur or not self._cur.description: return None
+        vals = self._cur.fetchone()
+        return _PgRow([d.name for d in self._cur.description], vals) if vals else None
+    def fetchall(self):
+        if not self._cur or not self._cur.description: return []
+        cols = [d.name for d in self._cur.description]
+        return [_PgRow(cols, v) for v in self._cur.fetchall()]
+
+_NO_ID_TABLES = {"settings", "sessions", "sync_events"}
+
+def _pg_translate(sql):
+    import re as _re
+    q = sql.strip()
+    m = _re.match(r"PRAGMA table_info\((\w+)\)", q, _re.I)
+    if m:
+        return ("SELECT 0 AS cid, column_name AS name FROM information_schema.columns "
+                f"WHERE table_schema='public' AND table_name='{m.group(1)}' ORDER BY ordinal_position"), False
+    if q.upper().startswith("PRAGMA integrity_check"):
+        return "SELECT 'ok'", False
+    if q.upper().startswith("PRAGMA"):
+        return "SELECT 1", False
+    q = q.replace("sqlite_master WHERE type='table'",
+                  "information_schema.tables WHERE table_schema='public'")
+    q = _re.sub(r"date\('now','([+-])(\d+) day'\)",
+                lambda m: f"(CURRENT_DATE {m.group(1)} INTERVAL '{m.group(2)} day')::text", q)
+    q = _re.sub(r"julianday\('now'\)-julianday\((\w+)\)",
+                r"(CURRENT_DATE - \1::date)", q)
+    q = q.replace("INTEGER PRIMARY KEY", "BIGSERIAL PRIMARY KEY")
+    returning = False
+    m = _re.match(r"INSERT OR REPLACE INTO (\w+)\(([^)]+)\)\s*VALUES\s*(\(.+\))\s*$", q, _re.I | _re.S)
+    if m:
+        table, cols, vals = m.group(1), [c.strip() for c in m.group(2).split(",")], m.group(3)
+        if table == "settings":
+            q = f"INSERT INTO settings({m.group(2)}) VALUES {vals} ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value"
+        elif table == "budgets":
+            q = f"INSERT INTO budgets({m.group(2)}) VALUES {vals} ON CONFLICT(month,head) DO UPDATE SET amount=EXCLUDED.amount"
+        else:
+            q = f"INSERT INTO {table}({m.group(2)}) VALUES {vals} ON CONFLICT DO NOTHING"
+    elif _re.match(r"INSERT OR IGNORE INTO", q, _re.I):
+        q = _re.sub(r"INSERT OR IGNORE INTO", "INSERT INTO", q, flags=_re.I) + " ON CONFLICT DO NOTHING"
+    m = _re.match(r"INSERT INTO (\w+)", q, _re.I)
+    if m and m.group(1) not in _NO_ID_TABLES and "RETURNING" not in q.upper() \
+            and "ON CONFLICT" not in q.upper():
+        q = q.rstrip(";") + " RETURNING id"; returning = True
+    q = q.replace("?", "%s")
+    return q, returning
+
+class _PgCon:
+    def __init__(self, url):
+        import psycopg
+        self._con = psycopg.connect(url, connect_timeout=15)
+    def execute(self, sql, params=()):
+        q, returning = _pg_translate(sql)
+        cur = self._con.cursor()
+        cur.execute(q, tuple(params) if params else None)
+        lastrowid = None
+        if returning:
+            row = cur.fetchone(); lastrowid = row[0] if row else None
+            return _PgCursor(None, lastrowid)
+        return _PgCursor(cur)
+    def executescript(self, script):
+        for stmt in script.split(";"):
+            if stmt.strip():
+                try: self.execute(stmt)
+                except Exception: self._con.rollback()
+        self._con.commit()
+    def commit(self): self._con.commit()
+    def rollback(self): self._con.rollback()
+    def close(self):
+        try: self._con.close()
+        except Exception: pass
+
 def db():
+    if DATABASE_URL:
+        return _PgCon(DATABASE_URL)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys=ON")
@@ -1190,6 +1278,8 @@ async def import_csv(kind: str, request: Request, user=Depends(current_user)):
 @app.get("/api/backup")
 def backup(user=Depends(current_user)):
     require_owner(user)
+    if DATABASE_URL:
+        raise HTTPException(400, "Online (Supabase) মোডে Backup Supabase Dashboard থেকে নিন")
     return FileResponse(DB_PATH, filename=f"erp-backup-{date.today().isoformat()}.db",
                         media_type="application/octet-stream")
 
