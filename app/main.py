@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.3.2")
+app = FastAPI(title="Mobile Dealer ERP", version="1.4.0")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -1354,10 +1354,10 @@ def profit_loss(date_from: str = "", date_to: str = "", user=Depends(current_use
     for r in ledger_balances(con, date_from, date_to):
         if r["type"] == "income":
             amt = money(r["credit"] - r["debit"])
-            if amt: income.append({"code": r["code"], "name": r["name"], "amount": amt})
+            if amt: income.append({"id": r["id"], "code": r["code"], "name": r["name"], "amount": amt})
         elif r["type"] == "expense":
             amt = money(r["debit"] - r["credit"])
-            if amt: expense.append({"code": r["code"], "name": r["name"], "amount": amt})
+            if amt: expense.append({"id": r["id"], "code": r["code"], "name": r["name"], "amount": amt})
     con.close()
     ti, te = money(sum(x["amount"] for x in income)), money(sum(x["amount"] for x in expense))
     return {"income": income, "expense": expense, "total_income": ti, "total_expense": te,
@@ -1370,9 +1370,9 @@ def balance_sheet(user=Depends(current_user)):
     profit = 0
     for r in ledger_balances(con):
         bal = money(r["opening_balance"] + r["debit"] - r["credit"])
-        if r["type"] == "asset" and bal: assets.append({"code": r["code"], "name": r["name"], "amount": bal})
-        elif r["type"] == "liability" and bal: liabilities.append({"code": r["code"], "name": r["name"], "amount": money(-bal)})
-        elif r["type"] == "equity" and bal: equity.append({"code": r["code"], "name": r["name"], "amount": money(-bal)})
+        if r["type"] == "asset" and bal: assets.append({"id": r["id"], "code": r["code"], "name": r["name"], "amount": bal})
+        elif r["type"] == "liability" and bal: liabilities.append({"id": r["id"], "code": r["code"], "name": r["name"], "amount": money(-bal)})
+        elif r["type"] == "equity" and bal: equity.append({"id": r["id"], "code": r["code"], "name": r["name"], "amount": money(-bal)})
         elif r["type"] == "income": profit += r["credit"] - r["debit"]
         elif r["type"] == "expense": profit -= r["debit"] - r["credit"]
     con.close()
@@ -2911,3 +2911,80 @@ def shutdown(user=Depends(current_user)):
         _t.sleep(0.6); os._exit(0)
     threading.Thread(target=_stop, daemon=True).start()
     return {"ok": True, "message": "Software বন্ধ হচ্ছে"}
+
+
+# ---------- Drilldown (360 view) ----------
+@app.get("/api/drill/ledger/{ledger_id}")
+def drill_ledger(ledger_id: int, user=Depends(current_user)):
+    con = db()
+    led = one(con.execute("SELECT * FROM ledgers WHERE id=?", (ledger_id,)))
+    if not led:
+        con.close(); raise HTTPException(404, "Ledger পাওয়া যায়নি")
+    entries = rows(con.execute(
+        """SELECT jv.id voucher_id,jv.voucher_no,jv.date,jv.type,jv.narration,jl.debit,jl.credit
+           FROM journal_lines jl JOIN journal_vouchers jv ON jv.id=jl.voucher_id
+           WHERE jl.ledger_id=? ORDER BY jv.date,jv.id""", (ledger_id,)))
+    bal = money(led["opening_balance"])
+    for e in entries:
+        bal = money(bal + money(e["debit"]) - money(e["credit"])); e["balance"] = bal
+    party = one(con.execute("SELECT id,name,type,mobile FROM parties WHERE ledger_id=?", (ledger_id,)))
+    con.close()
+    return {"ledger": led, "party": party, "entries": entries, "closing_balance": bal}
+
+
+@app.get("/api/drill/voucher/{voucher_id}")
+def drill_voucher(voucher_id: int, user=Depends(current_user)):
+    con = db()
+    v = one(con.execute("SELECT * FROM journal_vouchers WHERE id=?", (voucher_id,)))
+    if not v:
+        con.close(); raise HTTPException(404, "Voucher পাওয়া যায়নি")
+    lines = rows(con.execute(
+        """SELECT jl.ledger_id,l.code,l.name ledger,jl.debit,jl.credit
+           FROM journal_lines jl JOIN ledgers l ON l.id=jl.ledger_id
+           WHERE jl.voucher_id=? ORDER BY jl.debit DESC""", (voucher_id,)))
+    con.close()
+    return {"voucher": v, "lines": lines,
+            "total_debit": money(sum(money(x["debit"]) for x in lines)),
+            "total_credit": money(sum(money(x["credit"]) for x in lines))}
+
+
+@app.get("/api/drill/product/{product_id}")
+def drill_product(product_id: int, user=Depends(current_user)):
+    con = db()
+    p = one(con.execute("SELECT * FROM products WHERE id=?", (product_id,)))
+    if not p:
+        con.close(); raise HTTPException(404, "প্রোডাক্ট পাওয়া যায়নি")
+    txns = []
+    try:
+        txns = rows(con.execute(
+            "SELECT * FROM product_transactions WHERE product_id=? ORDER BY date DESC,id DESC LIMIT 200",
+            (product_id,)))
+    except Exception:
+        txns = []
+    con.close()
+    return {"product": p, "transactions": txns,
+            "stock_value": money(money(p["stock_qty"]) * money(p["purchase_price"]))}
+
+
+@app.get("/api/drill/party/{party_id}")
+def drill_party(party_id: int, user=Depends(current_user)):
+    con = db()
+    p = one(con.execute("SELECT * FROM parties WHERE id=?", (party_id,)))
+    if not p:
+        con.close(); raise HTTPException(404, "Party পাওয়া যায়নি")
+    sales = rows(con.execute(
+        "SELECT id,invoice_no,date,total,paid,due FROM sales WHERE party_id=? ORDER BY date DESC LIMIT 100",
+        (party_id,))) if _has_col(con, "sales", "party_id") else []
+    cols = rows(con.execute(
+        "SELECT id,date,amount,reference FROM collections WHERE party_id=? ORDER BY date DESC LIMIT 100",
+        (party_id,))) if _has_col(con, "collections", "party_id") else []
+    ledger_id = p.get("ledger_id")
+    con.close()
+    return {"party": p, "sales": sales, "collections": cols, "ledger_id": ledger_id}
+
+
+def _has_col(con, table, col):
+    try:
+        return col in [r["name"] for r in rows(con.execute(f"PRAGMA table_info({table})"))]
+    except Exception:
+        return False

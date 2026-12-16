@@ -1,4 +1,4 @@
-const CACHE='mobile-dealer-erp-v3';
+const CACHE='mobile-dealer-erp-v4';
 const ASSETS=['/','/static/index.html','/static/manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
