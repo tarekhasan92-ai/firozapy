@@ -1,0 +1,35 @@
+name: Build Windows Software
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install fastapi uvicorn openpyxl python-multipart pyinstaller
+      - name: Build EXE
+        run: >
+          pyinstaller --onefile --name MobileDealerERP
+          --add-data "app/static;app/static"
+          --add-data "app/reports_catalog.json;app"
+          --collect-submodules uvicorn
+          desktop.py
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\MobileDealerERP.exe -PassThru
+          Start-Sleep -Seconds 12
+          $r = Invoke-RestMethod http://127.0.0.1:8765/api/health
+          Write-Host "Health:" ($r | ConvertTo-Json -Compress)
+          Stop-Process -Id $p.Id -Force
+          if (-not $r.ok) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MobileDealerERP-Windows
+          path: dist/MobileDealerERP.exe
