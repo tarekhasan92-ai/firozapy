@@ -759,7 +759,59 @@ body.dark .muted{color:#94a3b8}
     </div>
   </section>
 
-  <section id="page-sync" class="page"><div class="card"><h2>Offline Sync</h2>
+  <section id="page-settings" class="page">
+<div class="card"><h2>⚙️ Settings — সব Configuration এক জায়গায়</h2>
+<p class="muted">Company, Invoice, বিক্রয় নিয়ম, হিসাব, নিরাপত্তা, SMS/Payment, Backup ও Database — সব সেটিং এখান থেকে বদলান। সংরক্ষণ শুধু মালিক (Owner) করতে পারবেন।</p>
+<div class="row"><button onclick="saveAllSettings()">💾 সব Settings সংরক্ষণ করুন</button>
+<button class="secondary" onclick="loadSettingsPage()">↻ আবার Load করুন</button></div>
+<div id="setStatus"></div></div>
+
+<div class="two">
+<div class="card"><h2>🏢 Company তথ্য</h2><div class="three">
+<div class="field"><label>Company নাম</label><input id="set_company_name" type="text" ></div><div class="field"><label>ঠিকানা</label><input id="set_company_address" type="text" ></div><div class="field"><label>মোবাইল</label><input id="set_company_mobile" type="text" ></div><div class="field"><label>Email</label><input id="set_company_email" type="email" ></div><div class="field"><label>TIN / BIN</label><input id="set_company_tin" type="text" ></div><div class="field"><label>Trade Licence</label><input id="set_company_trade_licence" type="text" ></div><div class="field"><label>আর্থিক বছর শুরু (মাস)</label><input id="set_fy_start_month" type="number" min="1" max="12"></div><div class="field"><label>মুদ্রা চিহ্ন</label><input id="set_opt_currency_symbol" type="text" ></div><div class="field"><label>ভাষা</label><select id="set_opt_language"><option value="bn">বাংলা</option><option value="en">English</option></select></div><div class="field"><label>তারিখের ধরন</label><select id="set_opt_date_format"><option value="dmy">দিন-মাস-বছর</option><option value="ymd">বছর-মাস-দিন</option></select></div></div></div>
+
+<div class="card"><h2>🧾 Invoice ও Print</h2><div class="three">
+<div class="field"><label>Invoice Prefix</label><input id="set_opt_invoice_prefix" type="text" ></div><div class="field"><label>Default Printer</label><select id="set_printer_size"><option value="80mm">Thermal 80mm</option><option value="58mm">Thermal 58mm</option><option value="a4">A4</option></select></div><div class="field"><label>Report ছাপার ধরন</label><select id="set_report_orientation"><option value="portrait">A4 Portrait</option><option value="landscape">A4 Landscape</option></select></div><div class="field"><label>Invoice Footer লেখা</label><input id="set_invoice_footer" type="text" ></div><div class="field"><label>Report Footer লেখা</label><input id="set_report_footer" type="text" ></div><div class="field"><label>বাংলা সংখ্যায় Invoice</label><select id="set_invoice_bangla_digits"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div><div class="field"><label>পরিমাণ কথায় (বাংলা)</label><select id="set_amount_words_bn"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div></div></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>🛒 বিক্রয় ও Stock নিয়ম</h2><div class="three">
+<div class="field"><label>Warranty (মাস)</label><input id="set_opt_warranty_months" type="number" min="0"></div><div class="field"><label>Low Stock সতর্কতা (এর নিচে)</label><input id="set_opt_low_stock_alert" type="number" min="0"></div><div class="field"><label>Negative Stock অনুমতি</label><select id="set_opt_negative_stock"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div><div class="field"><label>Credit Limit বাধ্যতামূলক</label><select id="set_opt_credit_limit_enforce"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div><div class="field"><label>Default বাকির মেয়াদ (দিন)</label><input id="set_default_credit_days" type="number" min="0"></div><div class="field"><label>বকেয়া সুদ (মাসিক %)</label><input id="set_overdue_interest_rate" type="number" step="0.1" min="0"></div><div class="field"><label>IMEI Luhn যাচাই</label><select id="set_imei_luhn_check"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div><div class="field"><label>Duplicate IMEI Block</label><select id="set_duplicate_imei_block"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div></div></div>
+
+<div class="card"><h2>🏦 হিসাব ও Tax</h2><div class="three">
+<div class="field"><label>VAT হার (%)</label><input id="set_opt_vat_rate" type="number" step="0.1" min="0"></div><div class="field"><label>বিক্রয়ে VAT আলাদা হিসাব</label><select id="set_vat_in_sales"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div><div class="field"><label>Daily Ledger থেকে Journal</label><select id="set_daily_ledger_journal"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div><div class="field"><label>Data Lock তারিখ (এর আগের Entry বন্ধ)</label><input id="set_data_lock_until" type="date" ></div></div>
+<div class="row"><button class="secondary" onclick="showPage('accounts')">Ledger Mapping / Voucher Preview</button>
+<button class="secondary" onclick="showPage('detail')">Configuration Master (Voucher/Cost Centre ইত্যাদি)</button></div></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>🔐 নিরাপত্তা ও Approval</h2><div class="three">
+<div class="field"><label>ছাড় Approval সীমা (টাকা)</label><input id="set_approval_discount_threshold" type="number" min="0"></div><div class="field"><label>খরচ Approval সীমা (টাকা)</label><input id="set_approval_expense_threshold" type="number" min="0"></div><div class="field"><label>Return-এ Approval</label><select id="set_return_approval"><option value="1">চালু</option><option value="0">বন্ধ</option></select></div></div><div id="setSecurity"></div>
+<div class="row"><button class="secondary" onclick="showPage('reportcenter')">2FA Setup / Approval তালিকা</button>
+<button class="secondary" onclick="showPage('more')">User ও Role ব্যবস্থাপনা</button></div>
+<h3>নিজের Password বদলান</h3><div class="three">
+<div class="field"><label>পুরোনো Password</label><input id="set_old_password" type="password" ></div><div class="field"><label>নতুন Password</label><input id="set_new_password" type="password" ></div></div><button onclick="changeOwnPassword()">Password বদলান</button></div>
+
+<div class="card"><h2>📱 SMS ও Payment Gateway</h2><div class="three">
+<div class="field"><label>SMS Gateway API URL</label><input id="set_sms_api_url" type="text" ></div><div class="field"><label>SMS Sender ID</label><input id="set_sms_sender" type="text" ></div><div class="field"><label>bKash Merchant নম্বর</label><input id="set_bkash_merchant" type="text" ></div><div class="field"><label>Nagad Merchant নম্বর</label><input id="set_nagad_merchant" type="text" ></div></div><p class="muted">API Key/গোপন তথ্য এখানে নয় — Gateway Account খোলার পর নিরাপদভাবে বসানো হবে। ততক্ষণ SMS Queue-তে জমবে।</p>
+<div class="row"><button class="secondary" onclick="showPage('features')">SMS / bKash / Nagad পেজ</button></div></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>💾 Backup ও Data</h2><div class="three">
+<div class="field"><label>Auto Backup</label><select id="set_opt_auto_backup"><option value="daily">প্রতিদিন</option><option value="weekly">সাপ্তাহিক</option><option value="off">বন্ধ</option></select></div><div class="field"><label>Backup রাখার দিন</label><input id="set_backup_retention_days" type="number" min="1"></div></div>
+<div class="row"><button onclick="downloadBackup()">⬇ Database Backup Download</button>
+<button class="secondary" onclick="showPage('features')">Backup Restore / আর্থিক বছর Close</button>
+<button class="secondary" onclick="showPage('more')">CSV Import (Party/IMEI)</button></div>
+<div id="setDbInfo"></div></div>
+
+<div class="card"><h2>🎨 চেহারা ও Registration</h2><div class="three">
+<div class="field"><label>Theme</label><select id="set_opt_theme"><option value="light">Light</option><option value="dark">Dark</option></select></div><div class="field"><label>Licence নম্বর</label><input id="set_reg_license_no" type="text" ></div><div class="field"><label>Licence মালিক</label><input id="set_reg_owner" type="text" ></div><div class="field"><label>Licence মেয়াদ</label><input id="set_reg_valid_until" type="date" ></div><div class="field"><label>অনুমোদিত User</label><input id="set_reg_users" type="number" ></div><div class="field"><label>অনুমোদিত Branch</label><input id="set_reg_branches" type="number" ></div></div><div class="row"><button class="secondary" onclick="toggleTheme()">Theme এখনই বদলান</button>
+<button class="secondary" onclick="showPage('detail')">Company Install / Select</button></div></div>
+</div>
+</section>
+
+<section id="page-sync" class="page"><div class="card"><h2>Offline Sync</h2>
     <p class="muted">ইন্টারনেট না থাকলে Purchase, Sales, Collection, Payment ও Daily Ledger এন্ট্রি এই ডিভাইসে জমা থাকবে। সংযোগ ফিরলে Sync করুন। একই এন্ট্রি দুইবার পাঠালেও Server UUID দেখে দ্বিতীয়বার নেবে না।</p>
     <div id="queueView"></div><div class="row"><button onclick="syncQueue()">এখন Sync করুন</button>
     <button class="danger" onclick="clearQueue()">Queue মুছুন</button></div>
@@ -786,7 +838,7 @@ let token=localStorage.getItem('erp_token')||'', boot=null, currentRows=[];
 const $=id=>document.getElementById(id);
 const money=n=>'৳ '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
-const pages=[['dashboard','Dashboard'],['master','Master Data'],['purchase','Purchase'],['sale','Sales / POS'],['stock','Stock ও IMEI'],['money','Collection ও খরচ'],['ledger','Daily Ledger'],['reports','Reports'],['more','আরও সুবিধা'],['accounts','Accounts ও Payroll'],['advanced','Advanced সুবিধা'],['detail','বিস্তারিত Feature'],['reportcenter','Report Center (324)'],['features','আরও Feature'],['sync','Offline Sync']];
+const pages=[['dashboard','Dashboard'],['master','Master Data'],['purchase','Purchase'],['sale','Sales / POS'],['stock','Stock ও IMEI'],['money','Collection ও খরচ'],['ledger','Daily Ledger'],['reports','Reports'],['more','আরও সুবিধা'],['accounts','Accounts ও Payroll'],['advanced','Advanced সুবিধা'],['detail','বিস্তারিত Feature'],['reportcenter','Report Center (324)'],['features','আরও Feature'],['sync','Offline Sync'],['settings','⚙️ Settings']];
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4200)}
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(opts.headers||{})}});
@@ -848,6 +900,7 @@ function showPage(id,title){
   if(id==='advanced')loadAdvanced();
   if(id==='detail')loadDetail();
   if(id==='reportcenter')loadReportCenter();
+  if(id==='settings')loadSettingsPage();
   if(id==='features')loadFeatures();
   focusFirst(id);
   if(window.innerWidth<=1024)closeSidebar();
@@ -1624,6 +1677,64 @@ async function fnProductionReport(){try{const d=await api('/api/final/production
   +'<h3>চলমান কাজ (WIP)</h3>'+table(d.wip.map(x=>({নম্বর:x.order_no,তারিখ:x.date,পরিমাণ:x.qty})))}catch(e){toast(e.message)}}
 
 
+
+// ---- Settings page (all configuration in one place) ----
+const SET_KEYS=['company_name','company_address','company_mobile','company_email','company_tin',
+'company_trade_licence','fy_start_month','opt_currency_symbol','opt_language','opt_date_format',
+'opt_invoice_prefix','printer_size','report_orientation','invoice_footer','report_footer',
+'invoice_bangla_digits','amount_words_bn','opt_warranty_months','opt_low_stock_alert',
+'opt_negative_stock','opt_credit_limit_enforce','default_credit_days','overdue_interest_rate',
+'imei_luhn_check','duplicate_imei_block','opt_vat_rate','vat_in_sales','daily_ledger_journal',
+'data_lock_until','approval_discount_threshold','approval_expense_threshold','return_approval',
+'sms_api_url','sms_sender','bkash_merchant','nagad_merchant','opt_auto_backup',
+'backup_retention_days','opt_theme','reg_license_no','reg_owner','reg_valid_until','reg_users','reg_branches'];
+const SET_DEFAULTS={fy_start_month:7,opt_currency_symbol:'৳',opt_language:'bn',opt_date_format:'dmy',
+opt_invoice_prefix:'INV',printer_size:'80mm',report_orientation:'portrait',
+invoice_footer:'ধন্যবাদ, আবার আসবেন',report_footer:'Computer Generated Report',
+invoice_bangla_digits:'0',amount_words_bn:'1',opt_warranty_months:12,opt_low_stock_alert:3,
+opt_negative_stock:'0',opt_credit_limit_enforce:'1',default_credit_days:30,overdue_interest_rate:0,
+imei_luhn_check:'1',duplicate_imei_block:'1',opt_vat_rate:15,vat_in_sales:'0',
+daily_ledger_journal:'0',approval_discount_threshold:5000,approval_expense_threshold:50000,
+return_approval:'1',opt_auto_backup:'daily',backup_retention_days:30,opt_theme:'light'};
+async function loadSettingsPage(){
+  try{
+    const d=await api('/api/settings');
+    for(const k of SET_KEYS){const el=$('set_'+k); if(el)el.value=(d[k]!==undefined&&d[k]!=='')?d[k]:(SET_DEFAULTS[k]??'');}
+    const sec=await api('/api/security/status').catch(()=>null);
+    if(sec)$('setSecurity').innerHTML='<p>'+(sec.totp_enabled?'✅ 2FA চালু আছে':'⚠️ 2FA বন্ধ আছে')+
+      ' • Session মেয়াদ ১২ ঘণ্টা • ৫বার ভুল Password-এ ১৫ মিনিট Lock</p>';
+    const det=await api('/api/detail/overview').catch(()=>null);
+    if(det&&det.database)$('setDbInfo').innerHTML='<h3>Database তথ্য</h3>'+table([det.database]);
+    $('setStatus').innerHTML='<p class="muted">Settings Load হয়েছে: '+new Date().toLocaleTimeString()+'</p>';
+  }catch(e){toast(e.message)}
+}
+async function saveAllSettings(){
+  const body={};
+  for(const k of SET_KEYS){const el=$('set_'+k); if(el)body[k]=el.value;}
+  try{
+    await api('/api/settings',{method:'POST',body:JSON.stringify(body)});
+    await api('/api/approvals/thresholds',{method:'POST',body:JSON.stringify({
+      discount:Number(body.approval_discount_threshold||0),
+      expense:Number(body.approval_expense_threshold||0)})}).catch(()=>{});
+    if(body.data_lock_until!==undefined)
+      await api('/api/advanced/data-lock',{method:'POST',body:JSON.stringify({lock_until:body.data_lock_until})}).catch(()=>{});
+    toast('সব Settings সংরক্ষিত হয়েছে ✓');
+    $('setStatus').innerHTML='<p>✅ সংরক্ষিত: '+new Date().toLocaleTimeString()+'</p>';
+  }catch(e){toast(e.message)}
+}
+async function changeOwnPassword(){
+  try{await api('/api/change-password',{method:'POST',body:JSON.stringify({
+    old_password:$('set_old_password').value,new_password:$('set_new_password').value})});
+    toast('Password বদলানো হয়েছে ✓');$('set_old_password').value='';$('set_new_password').value='';
+  }catch(e){toast(e.message)}
+}
+async function downloadBackup(){
+  try{const r=await fetch('/api/backup',{headers:{Authorization:'Bearer '+localStorage.getItem('erp_token')}});
+    if(!r.ok)throw new Error('Backup পাওয়া যায়নি (শুধু মালিক পারবেন)');
+    const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());
+    a.download='erp-backup.db';a.click();toast('Backup Download হয়েছে ✓');
+  }catch(e){toast(e.message)}}
+
 // ---- Sidebar auto-hide + grouped menu ----
 let sidebarPinned=localStorage.getItem('erp_sidebar_pin')==='1';
 let sidebarTimer=null;
@@ -1634,7 +1745,7 @@ const menuGroups=[
  ['হিসাব ও Report',[['ledger','📒','Daily Ledger'],['reports','📊','Reports'],
    ['accounts','🏦','Accounts ও Payroll']]],
  ['ব্যবস্থাপনা',[['more','✨','আরও সুবিধা'],['advanced','🚀','Advanced সুবিধা'],
-   ['detail','🔍','বিস্তারিত Feature'],['reportcenter','🖨️','Report Center (324)'],['features','✨','আরও Feature'],['sync','🔄','Offline Sync']]],
+   ['detail','🔍','বিস্তারিত Feature'],['reportcenter','🖨️','Report Center (324)'],['features','✨','আরও Feature'],['sync','🔄','Offline Sync'],['settings','⚙️','Settings']]],
 ];
 const subMenus={
  more:[['Party Ledger','Party Ledger'],['Cheque / PDC','Cheque'],['Service Job','Service'],
