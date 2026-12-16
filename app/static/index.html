@@ -121,11 +121,20 @@ body.dark .sidebar{background:#020617}body.dark .topbar{background:#1e293b;color
 body.dark table th{background:#334155;color:#fff}body.dark table td{border-color:#334155}
 body.dark .muted{color:#94a3b8}
 a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:600;cursor:pointer}a.drill-link:hover{color:#0b6b3a!important}
+
+/* Dashboard cards fully responsive, no overflow */
+#dashCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
+.dash-card{min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.dash-card .muted{font-size:clamp(12px,1.4vw,15px);white-space:normal;overflow-wrap:anywhere}
+.dash-card .stat{font-size:clamp(17px,2.2vw,27px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.dash-card .dash-go{font-size:clamp(11px,1.2vw,13px);white-space:normal;overflow-wrap:anywhere;margin-top:auto}
+@media(max-width:720px){#dashCards{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}}
+@media(max-width:380px){#dashCards{grid-template-columns:1fr 1fr;gap:8px}.dash-card{padding:12px}}
 </style>
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.3</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.4</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
