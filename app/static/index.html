@@ -124,7 +124,7 @@ body.dark .muted{color:#94a3b8}
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.1</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.2</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -1065,7 +1065,7 @@ async function drillParty(id,push=true){
     $('drillTitle').textContent='👥 '+x.name;
     $('drillBody').innerHTML=`<p>ধরন: ${x.type} • মোবাইল: ${x.mobile||'—'} • এলাকা: ${x.area||'—'}<br>ঠিকানা: ${x.address||'—'}</p>`+
      (d.ledger_id?`<p>${drillLink('📒 পুরো Ledger ও সব লেনদেন দেখুন',`drillLedger(${d.ledger_id})`)}</p>`:'')+
-     `<p>বিক্রয় বাকি: <b>${money(d.sales_due||0)}</b> • ক্রয় বাকি: <b>${money(d.purchase_due||0)}</b></p>`+
+     `<p>শুরুর জের (Troyee): <b>${money(x.opening_balance||0)}</b> • বিক্রয় বাকি: <b>${money(d.sales_due||0)}</b> • ক্রয় বাকি: <b>${money(d.purchase_due||0)}</b></p>`+
      (d.sales.length?'<h3>বিক্রয়</h3>'+table(d.sales.map(t=>({Invoice:drillLink(t.invoice_no,`drillSale(${t.id})`),তারিখ:t.date,মোট:money(t.total),জমা:money(t.paid),বাকি:money(t.due)}))):'')+
      (d.purchases&&d.purchases.length?'<h3>ক্রয়</h3>'+table(d.purchases.map(t=>({Invoice:drillLink(t.invoice_no,`drillPurchase(${t.id})`),তারিখ:t.date,মোট:money(t.total),জমা:money(t.paid),বাকি:money(t.due)}))):'')+
      (d.collections.length?'<h3>আদায়</h3>'+table(d.collections.map(t=>({তারিখ:t.date,পরিমাণ:money(t.amount),Reference:t.reference||''}))):'')+

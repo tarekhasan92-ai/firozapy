@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.4.1")
+app = FastAPI(title="Mobile Dealer ERP", version="1.4.2")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
@@ -939,10 +939,20 @@ def report(name: str, user=Depends(current_user)):
             JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id ORDER BY i.id DESC LIMIT 500""",
         "sales": "SELECT s.*,p.name party_name,br.name branch FROM sales s JOIN parties p ON p.id=s.party_id JOIN branches br ON br.id=s.branch_id ORDER BY s.date DESC,s.id DESC LIMIT 500",
         "purchases": "SELECT p.*,s.name supplier_name,br.name branch FROM purchases p JOIN parties s ON s.id=p.supplier_id JOIN branches br ON br.id=p.branch_id ORDER BY p.date DESC,p.id DESC LIMIT 500",
-        "due": """SELECT p.id _party_id,p.name party,p.type,p.mobile,p.credit_limit,COALESCE(SUM(s.due),0) due,MIN(s.date) oldest_due_date
-            FROM parties p LEFT JOIN sales s ON s.party_id=p.id AND s.due>0 GROUP BY p.id,p.name,p.mobile,p.opening_balance HAVING COALESCE(SUM(s.due),0)>0 ORDER BY due DESC""",
-        "supplier-due": """SELECT p.id _party_id,p.name party,p.mobile,COALESCE(SUM(x.due),0) due FROM parties p
-            LEFT JOIN purchases x ON x.supplier_id=p.id AND x.due>0 WHERE p.type='supplier' GROUP BY p.id,p.name,p.mobile,p.opening_balance HAVING COALESCE(SUM(x.due),0)>0 ORDER BY due DESC""",
+        "due": """SELECT p.id _party_id,p.name party,p.type,p.mobile,p.credit_limit,
+            COALESCE(SUM(s.due),0)+CASE WHEN p.opening_balance>0 THEN p.opening_balance ELSE 0 END due,
+            MIN(s.date) oldest_due_date
+            FROM parties p LEFT JOIN sales s ON s.party_id=p.id AND s.due>0
+            WHERE p.type IN ('dealer','customer')
+            GROUP BY p.id,p.name,p.type,p.mobile,p.credit_limit,p.opening_balance
+            HAVING COALESCE(SUM(s.due),0)+CASE WHEN p.opening_balance>0 THEN p.opening_balance ELSE 0 END>0
+            ORDER BY due DESC""",
+        "supplier-due": """SELECT p.id _party_id,p.name party,p.mobile,
+            COALESCE(SUM(x.due),0)+CASE WHEN p.opening_balance<0 THEN -p.opening_balance ELSE 0 END due
+            FROM parties p LEFT JOIN purchases x ON x.supplier_id=p.id AND x.due>0
+            WHERE p.type='supplier' GROUP BY p.id,p.name,p.mobile,p.opening_balance
+            HAVING COALESCE(SUM(x.due),0)+CASE WHEN p.opening_balance<0 THEN -p.opening_balance ELSE 0 END>0
+            ORDER BY due DESC""",
         "cashbook": """SELECT m.date,a.id _account_id,a.name account,m.amount,m.ref_type,m.narration FROM account_movements m
             JOIN accounts a ON a.id=m.account_id ORDER BY m.date DESC,m.id DESC LIMIT 500""",
         "expenses": "SELECT * FROM payments WHERE kind='expense' ORDER BY date DESC,id DESC LIMIT 500",
@@ -2358,7 +2368,7 @@ def report_query(con, group, title, date_from, date_to, branch_id, party_id, sea
     df=date_from or "1900-01-01"; dt=date_to or "2999-12-31"
     like=f"%{search}%" if search else "%"
     if any(k in g for k in ["balance sheet","trial","profit","trading","ledger","group summary","general"]):
-        return rows(con.execute("""SELECT l.code,l.name,l.type,
+        return rows(con.execute("""SELECT l.id _ledger_id,l.code,l.name,l.type,
             l.opening_balance+COALESCE(SUM(jl.debit-jl.credit),0) balance,
             COALESCE(SUM(jl.debit),0) debit,COALESCE(SUM(jl.credit),0) credit
             FROM ledgers l LEFT JOIN journal_lines jl ON jl.ledger_id=l.id
@@ -2387,7 +2397,7 @@ def report_query(con, group, title, date_from, date_to, branch_id, party_id, sea
         if party_id: sql+=" AND p.supplier_id=?"; args.append(party_id)
         return rows(con.execute(sql+" ORDER BY p.date DESC LIMIT 1000",args))
     if any(k in g for k in ["stock","inventory","item","batch","serial","imei","store","movement","valuation","reorder","slow","negative","physical"]):
-        sql="""SELECT i.imei1,i.imei2,b.name brand,m.name model,v.color,v.ram,v.rom,br.name branch,
+        sql="""SELECT i.id _imei_id,i.imei1,i.imei2,b.name brand,m.name model,v.color,v.ram,v.rom,br.name branch,
             i.cost_price,i.sale_price,i.status,i.warranty_end
             FROM imei_units i JOIN variants v ON v.id=i.variant_id JOIN models m ON m.id=v.model_id
             JOIN brands b ON b.id=m.brand_id JOIN branches br ON br.id=i.branch_id
