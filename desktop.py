@@ -16,6 +16,9 @@ def data_dir():
 
 os.environ.setdefault("ERP_DB", str(data_dir() / "erp.db"))
 os.environ["ERP_DESKTOP"] = "1"
+if sys.stdout is None or sys.stderr is None:  # windowed EXE: no console
+    _log = open(data_dir() / "erp.log", "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = _log
 PORT = int(os.environ.get("ERP_PORT", "8765"))
 
 def main():
@@ -27,7 +30,7 @@ def main():
     except Exception:
         pass  # windowed EXE has no console
     threading.Timer(1.5, lambda: webbrowser.open(url)).start()
-    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning", access_log=False, log_config=None)
 
 if __name__ == "__main__":
     main()
