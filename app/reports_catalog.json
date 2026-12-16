@@ -1,0 +1,1946 @@
+[
+ {
+  "id": 1,
+  "group": "Accounts — Balance Sheet",
+  "file": "ACC_BALANCE_SHEET_GROUP.rpt",
+  "title": "Acc Balance Sheet Group"
+ },
+ {
+  "id": 2,
+  "group": "Accounts — Balance Sheet",
+  "file": "ACC_BALANCE_SHEET_H.rpt",
+  "title": "Acc Balance Sheet H"
+ },
+ {
+  "id": 3,
+  "group": "Accounts — Balance Sheet",
+  "file": "ACC_BALANCE_SHEET_IFRS_V.rpt",
+  "title": "Acc Balance Sheet Ifrs V"
+ },
+ {
+  "id": 4,
+  "group": "Accounts — Balance Sheet",
+  "file": "ACC_BALANCE_SHEET_SUMMARY_H.rpt",
+  "title": "Acc Balance Sheet Summary H"
+ },
+ {
+  "id": 5,
+  "group": "Accounts — Balance Sheet",
+  "file": "ACC_BALANCE_SHEET_SUMMARY_V.rpt",
+  "title": "Acc Balance Sheet Summary V"
+ },
+ {
+  "id": 6,
+  "group": "Accounts — Balance Sheet",
+  "file": "ACC_BALANCE_SHEET_V.rpt",
+  "title": "Acc Balance Sheet V"
+ },
+ {
+  "id": 7,
+  "group": "Accounts — Bank Reconciliation",
+  "file": "ACC_RECONCILIATION_STATEMENT.rpt",
+  "title": "Acc Reconciliation Statement"
+ },
+ {
+  "id": 8,
+  "group": "Accounts — Bill-wise",
+  "file": "ACC_BILL_WISE_TEMPLATE.rpt",
+  "title": "Acc Bill Wise Template"
+ },
+ {
+  "id": 9,
+  "group": "Accounts — Budget",
+  "file": "ACC_BUDGET.rpt",
+  "title": "Acc Budget"
+ },
+ {
+  "id": 10,
+  "group": "Accounts — Budget",
+  "file": "ACC_BUDGET_BRANCH.rpt",
+  "title": "Acc Budget Branch"
+ },
+ {
+  "id": 11,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_BANK_SUMMARY_BAL.rpt",
+  "title": "Acc Cash Bank Summary Bal"
+ },
+ {
+  "id": 12,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_BANK_SUMMARY_BAL1.rpt",
+  "title": "Acc Cash Bank Summary Bal1"
+ },
+ {
+  "id": 13,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_BANK_SUMMARY_BAL_BRANCHWISE_INDIVIDUAL1.rpt",
+  "title": "Acc Cash Bank Summary Bal Branchwise Individual1"
+ },
+ {
+  "id": 14,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_BANK_SUMMARY_BRANCHWISE.rpt",
+  "title": "Acc Cash Bank Summary Branchwise"
+ },
+ {
+  "id": 15,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_BANK_SUMMARY_BRANCHWISE_BAL_1.rpt",
+  "title": "Acc Cash Bank Summary Branchwise Bal 1"
+ },
+ {
+  "id": 16,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_FLOW.rpt",
+  "title": "Acc Cash Flow"
+ },
+ {
+  "id": 17,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_FLOW_GROUP.rpt",
+  "title": "Acc Cash Flow Group"
+ },
+ {
+  "id": 18,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_CASH_FLOW_INDIRECT.rpt",
+  "title": "Acc Cash Flow Indirect"
+ },
+ {
+  "id": 19,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_DAY_BOOK_DETAILS.rpt",
+  "title": "Acc Day Book Details"
+ },
+ {
+  "id": 20,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_DAY_BOOK_DETAILS_BRANCHWISE.rpt",
+  "title": "Acc Day Book Details Branchwise"
+ },
+ {
+  "id": 21,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_DAY_BOOK_DETAILS_BRANCHWISE_INDIVIDUAL.rpt",
+  "title": "Acc Day Book Details Branchwise Individual"
+ },
+ {
+  "id": 22,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_DAY_BOOK_SUMMARY.rpt",
+  "title": "Acc Day Book Summary"
+ },
+ {
+  "id": 23,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_DAY_BOOK_SUMMARY_BRANCHWISE.rpt",
+  "title": "Acc Day Book Summary Branchwise"
+ },
+ {
+  "id": 24,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_DAY_BOOK_SUMMARY_BRANCHWISE_INDIVIDUAL.rpt",
+  "title": "Acc Day Book Summary Branchwise Individual"
+ },
+ {
+  "id": 25,
+  "group": "Accounts — Cash/Bank/Day Book",
+  "file": "ACC_LEDGER_SUM_CASH_BANK.rpt",
+  "title": "Acc Ledger Sum Cash Bank"
+ },
+ {
+  "id": 26,
+  "group": "Accounts — Changes in Equity",
+  "file": "ACC_CHANGES_IN_EQUITY_IFRS.rpt",
+  "title": "Acc Changes In Equity Ifrs"
+ },
+ {
+  "id": 27,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_CHEQUE_REGISTER.rpt",
+  "title": "Acc Cheque Register"
+ },
+ {
+  "id": 28,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_CHEQUE_REGISTER_ACTIVE.rpt",
+  "title": "Acc Cheque Register Active"
+ },
+ {
+  "id": 29,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_CHEQUE_REGISTER_CANCEL.rpt",
+  "title": "Acc Cheque Register Cancel"
+ },
+ {
+  "id": 30,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_CHEQUE_REGISTER_ISSUE.rpt",
+  "title": "Acc Cheque Register Issue"
+ },
+ {
+  "id": 31,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_GENERAL_BANK_CHEQUE.rpt",
+  "title": "Acc General Bank Cheque"
+ },
+ {
+  "id": 32,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_PDC_REGISTER.rpt",
+  "title": "Acc Pdc Register"
+ },
+ {
+  "id": 33,
+  "group": "Accounts — Cheque/PDC",
+  "file": "ACC_RECONCILIATION_STATEMENT_WITH_CHEQUE.rpt",
+  "title": "Acc Reconciliation Statement With Cheque"
+ },
+ {
+  "id": 34,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_IND.rpt",
+  "title": "Acc Cost Category Summary Ind"
+ },
+ {
+  "id": 35,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_IND_BRANCHWISE.rpt",
+  "title": "Acc Cost Category Summary Ind Branchwise"
+ },
+ {
+  "id": 36,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_IND_FC.rpt",
+  "title": "Acc Cost Category Summary Ind Fc"
+ },
+ {
+  "id": 37,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_IND_FC_BRANCHWISE.rpt",
+  "title": "Acc Cost Category Summary Ind Fc Branchwise"
+ },
+ {
+  "id": 38,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_OPP.rpt",
+  "title": "Acc Cost Category Summary Opp"
+ },
+ {
+  "id": 39,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_OPP_BRANCHWISE.rpt",
+  "title": "Acc Cost Category Summary Opp Branchwise"
+ },
+ {
+  "id": 40,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_OPP_FC.rpt",
+  "title": "Acc Cost Category Summary Opp Fc"
+ },
+ {
+  "id": 41,
+  "group": "Accounts — Cost Category",
+  "file": "ACC_COST_CATEGORY_SUMMARY_OPP_FC_BRANCHWISE.rpt",
+  "title": "Acc Cost Category Summary Opp Fc Branchwise"
+ },
+ {
+  "id": 42,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER.rpt",
+  "title": "Acc Cost Center"
+ },
+ {
+  "id": 43,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_BRANCHWISE.rpt",
+  "title": "Acc Cost Center Branchwise"
+ },
+ {
+  "id": 44,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_DETAILS.rpt",
+  "title": "Acc Cost Center Details"
+ },
+ {
+  "id": 45,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_DETAILS_BRANCHWISE.rpt",
+  "title": "Acc Cost Center Details Branchwise"
+ },
+ {
+  "id": 46,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_DETAILS_FC.rpt",
+  "title": "Acc Cost Center Details Fc"
+ },
+ {
+  "id": 47,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_DETAILS_FC_BRANCHWISE.rpt",
+  "title": "Acc Cost Center Details Fc Branchwise"
+ },
+ {
+  "id": 48,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_DETAILS_WITH_NARRATION.rpt",
+  "title": "Acc Cost Center Details With Narration"
+ },
+ {
+  "id": 49,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_FC.rpt",
+  "title": "Acc Cost Center Fc"
+ },
+ {
+  "id": 50,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_FC_BRANCHWISE.rpt",
+  "title": "Acc Cost Center Fc Branchwise"
+ },
+ {
+  "id": 51,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_LEDGERWISE.rpt",
+  "title": "Acc Cost Center Ledgerwise"
+ },
+ {
+  "id": 52,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_COST_CENTER_LEDGERWISE_BRANHWISE.rpt",
+  "title": "Acc Cost Center Ledgerwise Branhwise"
+ },
+ {
+  "id": 53,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_VOUCHER_INDIVIDUAL_IND_WITH_COST_CENTRE.rpt",
+  "title": "Acc Voucher Individual Ind With Cost Centre"
+ },
+ {
+  "id": 54,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_VOUCHER_INDIVIDUAL_IND_WITH_COST_CENTRE_HALF.rpt",
+  "title": "Acc Voucher Individual Ind With Cost Centre Half"
+ },
+ {
+  "id": 55,
+  "group": "Accounts — Cost Centre",
+  "file": "ACC_WITHOUT_COST_CENTRE_REPORT.rpt",
+  "title": "Acc Without Cost Centre Report"
+ },
+ {
+  "id": 56,
+  "group": "Accounts — Fixed Asset",
+  "file": "ACC_FIXED_ASSET_SCHEDULE_REDUCING.rpt",
+  "title": "Acc Fixed Asset Schedule Reducing"
+ },
+ {
+  "id": 57,
+  "group": "Accounts — Fixed Asset",
+  "file": "ACC_FIXED_ASSET_SCHEDULE_REDUCING_GROUP.rpt",
+  "title": "Acc Fixed Asset Schedule Reducing Group"
+ },
+ {
+  "id": 58,
+  "group": "Accounts — Fixed Asset",
+  "file": "ACC_FIXED_ASSET_SCHEDULE_STRAIGHTLINE.rpt",
+  "title": "Acc Fixed Asset Schedule Straightline"
+ },
+ {
+  "id": 59,
+  "group": "Accounts — Fixed Asset",
+  "file": "ACC_FIXED_ASSET_SCHEDULE_STRAIGHTLINE_GROUP.rpt",
+  "title": "Acc Fixed Asset Schedule Straightline Group"
+ },
+ {
+  "id": 60,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY.rpt",
+  "title": "Acc Group Summary"
+ },
+ {
+  "id": 61,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY_CLOSING.rpt",
+  "title": "Acc Group Summary Closing"
+ },
+ {
+  "id": 62,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY_OPENING.rpt",
+  "title": "Acc Group Summary Opening"
+ },
+ {
+  "id": 63,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY_OPEN_CLOSING.rpt",
+  "title": "Acc Group Summary Open Closing"
+ },
+ {
+  "id": 64,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY_OPEN_TRAN.rpt",
+  "title": "Acc Group Summary Open Tran"
+ },
+ {
+  "id": 65,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY_TRANSACTION.rpt",
+  "title": "Acc Group Summary Transaction"
+ },
+ {
+  "id": 66,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GROUP_SUMMARY_TRANSACTION_CLOSING.rpt",
+  "title": "Acc Group Summary Transaction Closing"
+ },
+ {
+  "id": 67,
+  "group": "Accounts — Group Summary",
+  "file": "ACC_GR_COMPANY_WISE_GROUP_SUMMARY.rpt",
+  "title": "Acc Gr Company Wise Group Summary"
+ },
+ {
+  "id": 68,
+  "group": "Accounts — Interest",
+  "file": "ACC_INTEREST_CALCULATION.rpt",
+  "title": "Acc Interest Calculation"
+ },
+ {
+  "id": 69,
+  "group": "Accounts — Interest",
+  "file": "ACC_INTEREST_CALCULATION_ALL.rpt",
+  "title": "Acc Interest Calculation All"
+ },
+ {
+  "id": 70,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS.rpt",
+  "title": "Acc Ledger Details"
+ },
+ {
+  "id": 71,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS_BAL.rpt",
+  "title": "Acc Ledger Details Bal"
+ },
+ {
+  "id": 72,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS_BAL_BRANCHWISE_INDIVIDUAL.rpt",
+  "title": "Acc Ledger Details Bal Branchwise Individual"
+ },
+ {
+  "id": 73,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS_BRANCHWISE.rpt",
+  "title": "Acc Ledger Details Branchwise"
+ },
+ {
+  "id": 74,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS_BRANCHWISE_INDIVIDUAL.rpt",
+  "title": "Acc Ledger Details Branchwise Individual"
+ },
+ {
+  "id": 75,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS_BRANCHWISE_INDIVIDUAL1.rpt",
+  "title": "Acc Ledger Details Branchwise Individual1"
+ },
+ {
+  "id": 76,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_DETAILS_FC.rpt",
+  "title": "Acc Ledger Details Fc"
+ },
+ {
+  "id": 77,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_FC_SUMMARY.rpt",
+  "title": "Acc Ledger Fc Summary"
+ },
+ {
+  "id": 78,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_GROUP_COMPANY.rpt",
+  "title": "Acc Ledger Group Company"
+ },
+ {
+  "id": 79,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_REPORT.rpt",
+  "title": "Acc Ledger Report"
+ },
+ {
+  "id": 80,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_SUMMARY.rpt",
+  "title": "Acc Ledger Summary"
+ },
+ {
+  "id": 81,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_SUMMARY_BRANCHWISE_INDIVIDUAL.rpt",
+  "title": "Acc Ledger Summary Branchwise Individual"
+ },
+ {
+  "id": 82,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_SUMMARY_FC.rpt",
+  "title": "Acc Ledger Summary Fc"
+ },
+ {
+  "id": 83,
+  "group": "Accounts — Ledger",
+  "file": "ACC_LEDGER_SUMMARY_WITH_NARRATION.rpt",
+  "title": "Acc Ledger Summary With Narration"
+ },
+ {
+  "id": 84,
+  "group": "Accounts — Money Receipt",
+  "file": "ACC_MONEY_RECEIPT_HALF.rpt",
+  "title": "Acc Money Receipt Half"
+ },
+ {
+  "id": 85,
+  "group": "Accounts — Monthly Summary",
+  "file": "ACC_MONTHLY_SUMMARY.rpt",
+  "title": "Acc Monthly Summary"
+ },
+ {
+  "id": 86,
+  "group": "Accounts — Monthly Summary",
+  "file": "ACC_MONTHLY_SUMMARY_BRANCHWISE.rpt",
+  "title": "Acc Monthly Summary Branchwise"
+ },
+ {
+  "id": 87,
+  "group": "Accounts — Profit & Loss",
+  "file": "ACC_PROFIT_AND_LOSS_GROUP.rpt",
+  "title": "Acc Profit And Loss Group"
+ },
+ {
+  "id": 88,
+  "group": "Accounts — Profit & Loss",
+  "file": "ACC_PROFIT_AND_LOSS_H.rpt",
+  "title": "Acc Profit And Loss H"
+ },
+ {
+  "id": 89,
+  "group": "Accounts — Profit & Loss",
+  "file": "ACC_PROFIT_AND_LOSS_TRADING.rpt",
+  "title": "Acc Profit And Loss Trading"
+ },
+ {
+  "id": 90,
+  "group": "Accounts — Profit & Loss",
+  "file": "ACC_PROFIT_AND_LOSS_TRADING_IFRS_V.rpt",
+  "title": "Acc Profit And Loss Trading Ifrs V"
+ },
+ {
+  "id": 91,
+  "group": "Accounts — Profit & Loss",
+  "file": "ACC_PROFIT_AND_LOSS_V.rpt",
+  "title": "Acc Profit And Loss V"
+ },
+ {
+  "id": 92,
+  "group": "Accounts — Receipt & Payment",
+  "file": "ACC_RECEIPT_AND_PAYMENTS_GROUP.rpt",
+  "title": "Acc Receipt And Payments Group"
+ },
+ {
+  "id": 93,
+  "group": "Accounts — Receipt & Payment",
+  "file": "ACC_RECEIPT_AND_PAYMENTS_H.rpt",
+  "title": "Acc Receipt And Payments H"
+ },
+ {
+  "id": 94,
+  "group": "Accounts — Receipt & Payment",
+  "file": "ACC_RECEIPT_AND_PAYMENTS_H_ALL.rpt",
+  "title": "Acc Receipt And Payments H All"
+ },
+ {
+  "id": 95,
+  "group": "Accounts — Receipt & Payment",
+  "file": "ACC_RECEIPT_AND_PAYMENTS_H_SUMMARY.rpt",
+  "title": "Acc Receipt And Payments H Summary"
+ },
+ {
+  "id": 96,
+  "group": "Accounts — Receipt & Payment",
+  "file": "ACC_RECEIPT_AND_PAYMENTS_V.rpt",
+  "title": "Acc Receipt And Payments V"
+ },
+ {
+  "id": 97,
+  "group": "Accounts — Receipt & Payment",
+  "file": "ACC_RECEIPT_AND_PAYMENTS_V_SUMMARY.rpt",
+  "title": "Acc Receipt And Payments V Summary"
+ },
+ {
+  "id": 98,
+  "group": "Accounts — Sales Commission",
+  "file": "ACC_SALES_PERSON_COMMISSION.rpt",
+  "title": "Acc Sales Person Commission"
+ },
+ {
+  "id": 99,
+  "group": "Accounts — Sales Commission",
+  "file": "ACC_SALES_PERSON_COMMISSION_BRANCH.rpt",
+  "title": "Acc Sales Person Commission Branch"
+ },
+ {
+  "id": 100,
+  "group": "Accounts — Sales Commission",
+  "file": "ACC_SALES_PERSON_COMMISSION_INDIVIDUAL.rpt",
+  "title": "Acc Sales Person Commission Individual"
+ },
+ {
+  "id": 101,
+  "group": "Accounts — Sales Commission",
+  "file": "ACC_SALES_PERSON_COMMISSION_INDIVIDUAL_BRANCH.rpt",
+  "title": "Acc Sales Person Commission Individual Branch"
+ },
+ {
+  "id": 102,
+  "group": "Accounts — Service Bill",
+  "file": "ACC_SERVICE_BILL.rpt",
+  "title": "Acc Service Bill"
+ },
+ {
+  "id": 103,
+  "group": "Accounts — Statistics",
+  "file": "ACC_STATISTICS.rpt",
+  "title": "Acc Statistics"
+ },
+ {
+  "id": 104,
+  "group": "Accounts — Trading Account",
+  "file": "ACC_TRADING_REPORT_H.rpt",
+  "title": "Acc Trading Report H"
+ },
+ {
+  "id": 105,
+  "group": "Accounts — Trading Account",
+  "file": "ACC_TRADING_REPORT_V.rpt",
+  "title": "Acc Trading Report V"
+ },
+ {
+  "id": 106,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE.rpt",
+  "title": "Acc Trial Balance"
+ },
+ {
+  "id": 107,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_CLOSING.rpt",
+  "title": "Acc Trial Balance Closing"
+ },
+ {
+  "id": 108,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_DETAILS.rpt",
+  "title": "Acc Trial Balance Details"
+ },
+ {
+  "id": 109,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_OPENING.rpt",
+  "title": "Acc Trial Balance Opening"
+ },
+ {
+  "id": 110,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_OPENING_CLOSING.rpt",
+  "title": "Acc Trial Balance Opening Closing"
+ },
+ {
+  "id": 111,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_OPENING_TRANSACTION.rpt",
+  "title": "Acc Trial Balance Opening Transaction"
+ },
+ {
+  "id": 112,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_TRANSACTION.rpt",
+  "title": "Acc Trial Balance Transaction"
+ },
+ {
+  "id": 113,
+  "group": "Accounts — Trial Balance",
+  "file": "ACC_TRIAL_BALANCE_TRANSACTION_CLOSING.rpt",
+  "title": "Acc Trial Balance Transaction Closing"
+ },
+ {
+  "id": 114,
+  "group": "Accounts — VAT/Mushak",
+  "file": "ACC_VAT_MUSHOK_11.rpt",
+  "title": "Acc Vat Mushok 11"
+ },
+ {
+  "id": 115,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_DETAILS_WITHOUT_NARRATION.rpt",
+  "title": "Acc Voucher Details Without Narration"
+ },
+ {
+  "id": 116,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_DETAILS_WITH_NARRATION.rpt",
+  "title": "Acc Voucher Details With Narration"
+ },
+ {
+  "id": 117,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_INDIVIDUAL_IND.rpt",
+  "title": "Acc Voucher Individual Ind"
+ },
+ {
+  "id": 118,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_INDIVIDUAL_IND_MIN.rpt",
+  "title": "Acc Voucher Individual Ind Min"
+ },
+ {
+  "id": 119,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_INDIVIDUAL_IND_MIN_SINGLE.rpt",
+  "title": "Acc Voucher Individual Ind Min Single"
+ },
+ {
+  "id": 120,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_INDIVIDUAL_IND_SINGLE.rpt",
+  "title": "Acc Voucher Individual Ind Single"
+ },
+ {
+  "id": 121,
+  "group": "Accounts — Voucher",
+  "file": "ACC_VOUCHER_SUMMARY.rpt",
+  "title": "Acc Voucher Summary"
+ },
+ {
+  "id": 122,
+  "group": "Accounts — অন্যান্য",
+  "file": "ACC_MANUFACTURING_ACCOUNTS_VIEWER.rpt",
+  "title": "Acc Manufacturing Accounts Viewer"
+ },
+ {
+  "id": 123,
+  "group": "Accounts — অন্যান্য",
+  "file": "ACC_SAL_PAYMENT_SCHEDULE.rpt",
+  "title": "Acc Sal Payment Schedule"
+ },
+ {
+  "id": 124,
+  "group": "Accounts — অন্যান্য",
+  "file": "ACC_SAL_PAYMENT_SCHEDULE1.rpt",
+  "title": "Acc Sal Payment Schedule1"
+ },
+ {
+  "id": 125,
+  "group": "Extra/Customized",
+  "file": "EXT_ACC_CASH_BANK_DETAILS.rpt",
+  "title": "Ext Acc Cash Bank Details"
+ },
+ {
+  "id": 126,
+  "group": "Extra/Customized",
+  "file": "EXT_ACC_DUTCH_BANGLA_BANK1.rpt",
+  "title": "Ext Acc Dutch Bangla Bank1"
+ },
+ {
+  "id": 127,
+  "group": "Extra/Customized",
+  "file": "EXT_ACC_DUTCH_BANGLA_BANK1_CONTRA.rpt",
+  "title": "Ext Acc Dutch Bangla Bank1 Contra"
+ },
+ {
+  "id": 128,
+  "group": "Extra/Customized",
+  "file": "EXT_BANGLA_SAL_INVOICE_MUSOK_6.rpt",
+  "title": "Ext Bangla Sal Invoice Musok 6"
+ },
+ {
+  "id": 129,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_COST.rpt",
+  "title": "Inv Batch Cost"
+ },
+ {
+  "id": 130,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_DETAILS.rpt",
+  "title": "Inv Batch Details"
+ },
+ {
+  "id": 131,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_DETAILS_IND.rpt",
+  "title": "Inv Batch Details Ind"
+ },
+ {
+  "id": 132,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_DETAILS_POPULER.rpt",
+  "title": "Inv Batch Details Populer"
+ },
+ {
+  "id": 133,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_LIST.rpt",
+  "title": "Inv Batch List"
+ },
+ {
+  "id": 134,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_QTY_SUMMARY.rpt",
+  "title": "Inv Batch Qty Summary"
+ },
+ {
+  "id": 135,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_QTY_SUMMARY_IND.rpt",
+  "title": "Inv Batch Qty Summary Ind"
+ },
+ {
+  "id": 136,
+  "group": "Inventory — Batch",
+  "file": "INV_BATCH_REPORT_DETAILS.rpt",
+  "title": "Inv Batch Report Details"
+ },
+ {
+  "id": 137,
+  "group": "Inventory — Individual Voucher Print",
+  "file": "INV_INDIVIDUAL_VOUCHER_PHY_location.rpt",
+  "title": "Inv Individual Voucher Phy Location"
+ },
+ {
+  "id": 138,
+  "group": "Inventory — Individual Voucher Print",
+  "file": "INV_INDIVIDUAL_VOUCHER_PRINT_ALT.rpt",
+  "title": "Inv Individual Voucher Print Alt"
+ },
+ {
+  "id": 139,
+  "group": "Inventory — Individual Voucher Print",
+  "file": "INV_INDIVIDUAL_VOUCHER_PRINT_ALT_IND.rpt",
+  "title": "Inv Individual Voucher Print Alt Ind"
+ },
+ {
+  "id": 140,
+  "group": "Inventory — Individual Voucher Print",
+  "file": "INV_INDIVIDUAL_VOUCHER_PRINT_location.rpt",
+  "title": "Inv Individual Voucher Print Location"
+ },
+ {
+  "id": 141,
+  "group": "Inventory — Individual Voucher Print",
+  "file": "INV_INDIVIDUAL_VOUCHER_PRINT_location_Consump.rpt",
+  "title": "Inv Individual Voucher Print Location Consump"
+ },
+ {
+  "id": 142,
+  "group": "Inventory — Item Master",
+  "file": "INV_ITEM_MASTER.rpt",
+  "title": "Inv Item Master"
+ },
+ {
+  "id": 143,
+  "group": "Inventory — Item Master",
+  "file": "INV_ITEM_MASTER_ALIAS.rpt",
+  "title": "Inv Item Master Alias"
+ },
+ {
+  "id": 144,
+  "group": "Inventory — Item Master",
+  "file": "INV_ITEM_MASTER_CATEGORYWISE.rpt",
+  "title": "Inv Item Master Categorywise"
+ },
+ {
+  "id": 145,
+  "group": "Inventory — Item Master",
+  "file": "INV_ITEM_MASTER_CATEGORYWISE_ALIAS.rpt",
+  "title": "Inv Item Master Categorywise Alias"
+ },
+ {
+  "id": 146,
+  "group": "Inventory — Item Master",
+  "file": "INV_ITEM_MASTER_GODOWN.rpt",
+  "title": "Inv Item Master Godown"
+ },
+ {
+  "id": 147,
+  "group": "Inventory — Item Master",
+  "file": "INV_ITEM_MASTER_GODOWN_ALIAS.rpt",
+  "title": "Inv Item Master Godown Alias"
+ },
+ {
+  "id": 148,
+  "group": "Inventory — Item Profitability",
+  "file": "INV_ITEMWISE_PROFITABILITY.rpt",
+  "title": "Inv Itemwise Profitability"
+ },
+ {
+  "id": 149,
+  "group": "Inventory — Minimum/Reorder/Out of Stock",
+  "file": "INV_MINIMUM_STOCK.rpt",
+  "title": "Inv Minimum Stock"
+ },
+ {
+  "id": 150,
+  "group": "Inventory — Minimum/Reorder/Out of Stock",
+  "file": "INV_MINIMUM_STOCK_CATEGORYWISE.rpt",
+  "title": "Inv Minimum Stock Categorywise"
+ },
+ {
+  "id": 151,
+  "group": "Inventory — Minimum/Reorder/Out of Stock",
+  "file": "INV_OUT_OF_STOCK.rpt",
+  "title": "Inv Out Of Stock"
+ },
+ {
+  "id": 152,
+  "group": "Inventory — Minimum/Reorder/Out of Stock",
+  "file": "INV_OUT_OF_STOCK_CATEGORYWISE.rpt",
+  "title": "Inv Out Of Stock Categorywise"
+ },
+ {
+  "id": 153,
+  "group": "Inventory — Minimum/Reorder/Out of Stock",
+  "file": "INV_REORDER.rpt",
+  "title": "Inv Reorder"
+ },
+ {
+  "id": 154,
+  "group": "Inventory — Minimum/Reorder/Out of Stock",
+  "file": "INV_REORDER_CATEGORYWISE.rpt",
+  "title": "Inv Reorder Categorywise"
+ },
+ {
+  "id": 155,
+  "group": "Inventory — Slow/Fast Moving",
+  "file": "INV_SLOW_MOVE_ZERO_SALES.rpt",
+  "title": "Inv Slow Move Zero Sales"
+ },
+ {
+  "id": 156,
+  "group": "Inventory — Slow/Fast Moving",
+  "file": "INV_SLOW_MOVING.rpt",
+  "title": "Inv Slow Moving"
+ },
+ {
+  "id": 157,
+  "group": "Inventory — Slow/Fast Moving",
+  "file": "INV_SLOW_MOVING_ALIAS.rpt",
+  "title": "Inv Slow Moving Alias"
+ },
+ {
+  "id": 158,
+  "group": "Inventory — Slow/Fast Moving",
+  "file": "INV_SLOW_MOVING_FAST.rpt",
+  "title": "Inv Slow Moving Fast"
+ },
+ {
+  "id": 159,
+  "group": "Inventory — Slow/Fast Moving",
+  "file": "INV_SLOW_MOVING_FAST_ALIAS.rpt",
+  "title": "Inv Slow Moving Fast Alias"
+ },
+ {
+  "id": 160,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY.rpt",
+  "title": "Inv Stock Summary"
+ },
+ {
+  "id": 161,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_ALT_UNIT.rpt",
+  "title": "Inv Stock Summary Alt Unit"
+ },
+ {
+  "id": 162,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_ALT_UNIT_QTY.rpt",
+  "title": "Inv Stock Summary Alt Unit Qty"
+ },
+ {
+  "id": 163,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_ALT_UNIT_QTY_CLOSING.rpt",
+  "title": "Inv Stock Summary Alt Unit Qty Closing"
+ },
+ {
+  "id": 164,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_ALT_UNIT_QTY_INWARD.rpt",
+  "title": "Inv Stock Summary Alt Unit Qty Inward"
+ },
+ {
+  "id": 165,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_ALT_UNIT_QTY_OPENING.rpt",
+  "title": "Inv Stock Summary Alt Unit Qty Opening"
+ },
+ {
+  "id": 166,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_ALT_UNIT_QTY_OUTWARD.rpt",
+  "title": "Inv Stock Summary Alt Unit Qty Outward"
+ },
+ {
+  "id": 167,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY.rpt",
+  "title": "Inv Stock Summary Category"
+ },
+ {
+  "id": 168,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_ALT.rpt",
+  "title": "Inv Stock Summary Category Alt"
+ },
+ {
+  "id": 169,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Closing"
+ },
+ {
+  "id": 170,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_INWARD.rpt",
+  "title": "Inv Stock Summary Category Inward"
+ },
+ {
+  "id": 171,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_INWARD_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Inward Closing"
+ },
+ {
+  "id": 172,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_INWARD_OUTWARD.rpt",
+  "title": "Inv Stock Summary Category Inward Outward"
+ },
+ {
+  "id": 173,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_INW_OUTW_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Inw Outw Closing"
+ },
+ {
+  "id": 174,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPENING.rpt",
+  "title": "Inv Stock Summary Category Opening"
+ },
+ {
+  "id": 175,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPENING_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Opening Closing"
+ },
+ {
+  "id": 176,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPENING_INWARD.rpt",
+  "title": "Inv Stock Summary Category Opening Inward"
+ },
+ {
+  "id": 177,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPENING_OUTWARD.rpt",
+  "title": "Inv Stock Summary Category Opening Outward"
+ },
+ {
+  "id": 178,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPN_INW_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Opn Inw Closing"
+ },
+ {
+  "id": 179,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPN_INW_OUTWARD.rpt",
+  "title": "Inv Stock Summary Category Opn Inw Outward"
+ },
+ {
+  "id": 180,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OPN_OUTW_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Opn Outw Closing"
+ },
+ {
+  "id": 181,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OUTWARD.rpt",
+  "title": "Inv Stock Summary Category Outward"
+ },
+ {
+  "id": 182,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_OUTWARD_CLOSING.rpt",
+  "title": "Inv Stock Summary Category Outward Closing"
+ },
+ {
+  "id": 183,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_QTY.rpt",
+  "title": "Inv Stock Summary Category Qty"
+ },
+ {
+  "id": 184,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CATEGORY_QTY_ALT.rpt",
+  "title": "Inv Stock Summary Category Qty Alt"
+ },
+ {
+  "id": 185,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_CLOSING.rpt",
+  "title": "Inv Stock Summary Closing"
+ },
+ {
+  "id": 186,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC.rpt",
+  "title": "Inv Stock Summary Loc"
+ },
+ {
+  "id": 187,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_ALT.rpt",
+  "title": "Inv Stock Summary Loc Alt"
+ },
+ {
+  "id": 188,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_ALT_QTY.rpt",
+  "title": "Inv Stock Summary Loc Alt Qty"
+ },
+ {
+  "id": 189,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_ALT_QTY_WISE.rpt",
+  "title": "Inv Stock Summary Loc Alt Qty Wise"
+ },
+ {
+  "id": 190,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_ALT_WISE.rpt",
+  "title": "Inv Stock Summary Loc Alt Wise"
+ },
+ {
+  "id": 191,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Closing"
+ },
+ {
+  "id": 192,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_INWARD.rpt",
+  "title": "Inv Stock Summary Loc Inward"
+ },
+ {
+  "id": 193,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_INWARD_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Inward Closing"
+ },
+ {
+  "id": 194,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_INWARD_OUTWARD.rpt",
+  "title": "Inv Stock Summary Loc Inward Outward"
+ },
+ {
+  "id": 195,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_INW_OUTW_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Inw Outw Closing"
+ },
+ {
+  "id": 196,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPENING.rpt",
+  "title": "Inv Stock Summary Loc Opening"
+ },
+ {
+  "id": 197,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPENING_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Opening Closing"
+ },
+ {
+  "id": 198,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPENING_INWARD.rpt",
+  "title": "Inv Stock Summary Loc Opening Inward"
+ },
+ {
+  "id": 199,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPENING_OUTWARD.rpt",
+  "title": "Inv Stock Summary Loc Opening Outward"
+ },
+ {
+  "id": 200,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPN_INW_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Opn Inw Closing"
+ },
+ {
+  "id": 201,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPN_INW_OUTWARD.rpt",
+  "title": "Inv Stock Summary Loc Opn Inw Outward"
+ },
+ {
+  "id": 202,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OPN_OUTW_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Opn Outw Closing"
+ },
+ {
+  "id": 203,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OUTWARD.rpt",
+  "title": "Inv Stock Summary Loc Outward"
+ },
+ {
+  "id": 204,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_OUTWARD_CLOSING.rpt",
+  "title": "Inv Stock Summary Loc Outward Closing"
+ },
+ {
+  "id": 205,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_QTY.rpt",
+  "title": "Inv Stock Summary Loc Qty"
+ },
+ {
+  "id": 206,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_QTY_WISE.rpt",
+  "title": "Inv Stock Summary Loc Qty Wise"
+ },
+ {
+  "id": 207,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_QTY_WITH_ALIAS.rpt",
+  "title": "Inv Stock Summary Loc Qty With Alias"
+ },
+ {
+  "id": 208,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_WISE.rpt",
+  "title": "Inv Stock Summary Loc Wise"
+ },
+ {
+  "id": 209,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_WISE_WITHALIAS.rpt",
+  "title": "Inv Stock Summary Loc Wise Withalias"
+ },
+ {
+  "id": 210,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_LOC_WITHALIAS.rpt",
+  "title": "Inv Stock Summary Loc Withalias"
+ },
+ {
+  "id": 211,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_QTY.rpt",
+  "title": "Inv Stock Summary Qty"
+ },
+ {
+  "id": 212,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_QTY_WITHALIAS.rpt",
+  "title": "Inv Stock Summary Qty Withalias"
+ },
+ {
+  "id": 213,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_WITHALIAS.rpt",
+  "title": "Inv Stock Summary Withalias"
+ },
+ {
+  "id": 214,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_inw_outw_closing.rpt",
+  "title": "Inv Stock Summary Inw Outw Closing"
+ },
+ {
+  "id": 215,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_inward_closing.rpt",
+  "title": "Inv Stock Summary Inward Closing"
+ },
+ {
+  "id": 216,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_inward_outward.rpt",
+  "title": "Inv Stock Summary Inward Outward"
+ },
+ {
+  "id": 217,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_inwards.rpt",
+  "title": "Inv Stock Summary Inwards"
+ },
+ {
+  "id": 218,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opening.rpt",
+  "title": "Inv Stock Summary Opening"
+ },
+ {
+  "id": 219,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opening_closing.rpt",
+  "title": "Inv Stock Summary Opening Closing"
+ },
+ {
+  "id": 220,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opening_inward.rpt",
+  "title": "Inv Stock Summary Opening Inward"
+ },
+ {
+  "id": 221,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opening_outward.rpt",
+  "title": "Inv Stock Summary Opening Outward"
+ },
+ {
+  "id": 222,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opn_inw_closing.rpt",
+  "title": "Inv Stock Summary Opn Inw Closing"
+ },
+ {
+  "id": 223,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opn_inw_outw.rpt",
+  "title": "Inv Stock Summary Opn Inw Outw"
+ },
+ {
+  "id": 224,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_opn_outw_closing.rpt",
+  "title": "Inv Stock Summary Opn Outw Closing"
+ },
+ {
+  "id": 225,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_outward.rpt",
+  "title": "Inv Stock Summary Outward"
+ },
+ {
+  "id": 226,
+  "group": "Inventory — Stock Summary",
+  "file": "INV_STOCK_SUMMARY_outward_closing.rpt",
+  "title": "Inv Stock Summary Outward Closing"
+ },
+ {
+  "id": 227,
+  "group": "Inventory — Stock Transfer",
+  "file": "INV_STOCK_TRANSFER_PRINT.rpt",
+  "title": "Inv Stock Transfer Print"
+ },
+ {
+  "id": 228,
+  "group": "Inventory — Store Ledger",
+  "file": "INV_STORE_LEDGER.rpt",
+  "title": "Inv Store Ledger"
+ },
+ {
+  "id": 229,
+  "group": "Inventory — Store Ledger",
+  "file": "INV_STORE_LEDGER_AVERAGE.rpt",
+  "title": "Inv Store Ledger Average"
+ },
+ {
+  "id": 230,
+  "group": "Inventory — Voucher List",
+  "file": "INV_VOUCHER_LIST_DETAIL.rpt",
+  "title": "Inv Voucher List Detail"
+ },
+ {
+  "id": 231,
+  "group": "Inventory — Voucher List",
+  "file": "INV_VOUCHER_LIST_DETAIL_BRANCH.rpt",
+  "title": "Inv Voucher List Detail Branch"
+ },
+ {
+  "id": 232,
+  "group": "Inventory — Voucher List",
+  "file": "INV_VOUCHER_LIST_SUMMARY.rpt",
+  "title": "Inv Voucher List Summary"
+ },
+ {
+  "id": 233,
+  "group": "Inventory — Voucher List",
+  "file": "INV_VOUCHER_LIST_SUMMARY_BRANCH.rpt",
+  "title": "Inv Voucher List Summary Branch"
+ },
+ {
+  "id": 234,
+  "group": "Inventory — অন্যান্য",
+  "file": "INV_STOCK_MOVE_GROUP.rpt",
+  "title": "Inv Stock Move Group"
+ },
+ {
+  "id": 235,
+  "group": "Inventory — অন্যান্য",
+  "file": "INV_STOCK_MOVE_GROUP_DETAIL.rpt",
+  "title": "Inv Stock Move Group Detail"
+ },
+ {
+  "id": 236,
+  "group": "Inventory — অন্যান্য",
+  "file": "INV_STOCK_MOVE_GROUP_DETAIL_CATE.rpt",
+  "title": "Inv Stock Move Group Detail Cate"
+ },
+ {
+  "id": 237,
+  "group": "Manufacturing — Process",
+  "file": "INV_PROCESS_IND.rpt",
+  "title": "Inv Process Ind"
+ },
+ {
+  "id": 238,
+  "group": "Manufacturing — Voucher",
+  "file": "INV_MFG_VOUCHER_INDV.rpt",
+  "title": "Inv Mfg Voucher Indv"
+ },
+ {
+  "id": 239,
+  "group": "Manufacturing — Voucher",
+  "file": "INV_MFG_VOUCHER_INDV_Auto.rpt",
+  "title": "Inv Mfg Voucher Indv Auto"
+ },
+ {
+  "id": 240,
+  "group": "Manufacturing — Voucher",
+  "file": "INV_MFG_VOUCHER_INDV_BRANCH.rpt",
+  "title": "Inv Mfg Voucher Indv Branch"
+ },
+ {
+  "id": 241,
+  "group": "Purchase",
+  "file": "PUR_COMPONENT_PRICE_LIST.rpt",
+  "title": "Pur Component Price List"
+ },
+ {
+  "id": 242,
+  "group": "Purchase",
+  "file": "PUR_PURCHASE_ORDER.rpt",
+  "title": "Pur Purchase Order"
+ },
+ {
+  "id": 243,
+  "group": "Purchase",
+  "file": "PUR_PURCHASE_ORDER_FC.rpt",
+  "title": "Pur Purchase Order Fc"
+ },
+ {
+  "id": 244,
+  "group": "Purchase",
+  "file": "PUR_PURCHASE_REQUISITION.rpt",
+  "title": "Pur Purchase Requisition"
+ },
+ {
+  "id": 245,
+  "group": "Purchase",
+  "file": "PUR_REQUISITION_OUTSTANDING_DETAIL.rpt",
+  "title": "Pur Requisition Outstanding Detail"
+ },
+ {
+  "id": 246,
+  "group": "Purchase",
+  "file": "PUR_REQUISITION_OUTSTANDING_SUMMARY.rpt",
+  "title": "Pur Requisition Outstanding Summary"
+ },
+ {
+  "id": 247,
+  "group": "Purchase",
+  "file": "PUR_SUPPLIERS_LIST.rpt",
+  "title": "Pur Suppliers List"
+ },
+ {
+  "id": 248,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN.rpt",
+  "title": "Sal Challan"
+ },
+ {
+  "id": 249,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN_ALT.rpt",
+  "title": "Sal Challan Alt"
+ },
+ {
+  "id": 250,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN_ALT_DESC.rpt",
+  "title": "Sal Challan Alt Desc"
+ },
+ {
+  "id": 251,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN_ALT_HALF.rpt",
+  "title": "Sal Challan Alt Half"
+ },
+ {
+  "id": 252,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN_DESC.rpt",
+  "title": "Sal Challan Desc"
+ },
+ {
+  "id": 253,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN_HALF.rpt",
+  "title": "Sal Challan Half"
+ },
+ {
+  "id": 254,
+  "group": "Sales — Challan",
+  "file": "SAL_CHALLAN_HALF_DESC.rpt",
+  "title": "Sal Challan Half Desc"
+ },
+ {
+  "id": 255,
+  "group": "Sales — Customer",
+  "file": "SAL_CUSTOMER_LIST.rpt",
+  "title": "Sal Customer List"
+ },
+ {
+  "id": 256,
+  "group": "Sales — Customer",
+  "file": "SAL_CUSTOMER_WISE_OVER_DUE.rpt",
+  "title": "Sal Customer Wise Over Due"
+ },
+ {
+  "id": 257,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE.rpt",
+  "title": "Sal Invoice"
+ },
+ {
+  "id": 258,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_ALT_UNIT.rpt",
+  "title": "Sal Invoice Alt Unit"
+ },
+ {
+  "id": 259,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_ALT_UNIT_ITEM_DESCRIPTION.rpt",
+  "title": "Sal Invoice Alt Unit Item Description"
+ },
+ {
+  "id": 260,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_ALT_UNIT_ITEM_DESCRIPTION_MIN.rpt",
+  "title": "Sal Invoice Alt Unit Item Description Min"
+ },
+ {
+  "id": 261,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_ALT_UNIT_MIN.rpt",
+  "title": "Sal Invoice Alt Unit Min"
+ },
+ {
+  "id": 262,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_AR_ANIMAL.rpt",
+  "title": "Sal Invoice Ar Animal"
+ },
+ {
+  "id": 263,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_CHALLAN.rpt",
+  "title": "Sal Invoice Challan"
+ },
+ {
+  "id": 264,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_FC.rpt",
+  "title": "Sal Invoice Fc"
+ },
+ {
+  "id": 265,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_FORMATE_1.rpt",
+  "title": "Sal Invoice Formate 1"
+ },
+ {
+  "id": 266,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_ITEM_DESCRIPTION.rpt",
+  "title": "Sal Invoice Item Description"
+ },
+ {
+  "id": 267,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_ITEM_DESCRIPTION_MIN.rpt",
+  "title": "Sal Invoice Item Description Min"
+ },
+ {
+  "id": 268,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_JUBENILE.rpt",
+  "title": "Sal Invoice Jubenile"
+ },
+ {
+  "id": 269,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_LIST_DETAIL.rpt",
+  "title": "Sal Invoice List Detail"
+ },
+ {
+  "id": 270,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_LIST_DETAIL_BRANCHWISE.rpt",
+  "title": "Sal Invoice List Detail Branchwise"
+ },
+ {
+  "id": 271,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_LIST_SUMMARY.rpt",
+  "title": "Sal Invoice List Summary"
+ },
+ {
+  "id": 272,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_LIST_SUMMARY_BRANCHWISE.rpt",
+  "title": "Sal Invoice List Summary Branchwise"
+ },
+ {
+  "id": 273,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_LIST_SUMMARY_FC.rpt",
+  "title": "Sal Invoice List Summary Fc"
+ },
+ {
+  "id": 274,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_LIST_SUMMARY_FC_BRANCHWISE.rpt",
+  "title": "Sal Invoice List Summary Fc Branchwise"
+ },
+ {
+  "id": 275,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_MIN.rpt",
+  "title": "Sal Invoice Min"
+ },
+ {
+  "id": 276,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_SLIP.rpt",
+  "title": "Sal Invoice Slip"
+ },
+ {
+  "id": 277,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_SUMMARY.rpt",
+  "title": "Sal Invoice Summary"
+ },
+ {
+  "id": 278,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_TOP.rpt",
+  "title": "Sal Invoice Top"
+ },
+ {
+  "id": 279,
+  "group": "Sales — Invoice",
+  "file": "SAL_INVOICE_WITH_VAT.rpt",
+  "title": "Sal Invoice With Vat"
+ },
+ {
+  "id": 280,
+  "group": "Sales — Invoice",
+  "file": "SAL_KH_INVOICE_STAR.rpt",
+  "title": "Sal Kh Invoice Star"
+ },
+ {
+  "id": 281,
+  "group": "Sales — Party/Product Analysis",
+  "file": "SAL_PARTYWISE_SALES_ANALYSIS.rpt",
+  "title": "Sal Partywise Sales Analysis"
+ },
+ {
+  "id": 282,
+  "group": "Sales — Party/Product Analysis",
+  "file": "SAL_PARTYWISE_SALES_ANALYSIS_ALL.rpt",
+  "title": "Sal Partywise Sales Analysis All"
+ },
+ {
+  "id": 283,
+  "group": "Sales — Party/Product Analysis",
+  "file": "SAL_PRODUCTWISE_SALES_ANALYSIS.rpt",
+  "title": "Sal Productwise Sales Analysis"
+ },
+ {
+  "id": 284,
+  "group": "Sales — Party/Product Analysis",
+  "file": "SAL_PRODUCTWISE_SALES_ANALYSIS_ALL.rpt",
+  "title": "Sal Productwise Sales Analysis All"
+ },
+ {
+  "id": 285,
+  "group": "Sales — Quotation",
+  "file": "SAL_QUOTATION.rpt",
+  "title": "Sal Quotation"
+ },
+ {
+  "id": 286,
+  "group": "Sales — Quotation",
+  "file": "SAL_QUOTATION_ITEM_DESCRIPTION.rpt",
+  "title": "Sal Quotation Item Description"
+ },
+ {
+  "id": 287,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_OUTSTANDING_DETAIL.rpt",
+  "title": "Sal Outstanding Detail"
+ },
+ {
+  "id": 288,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_OUTSTANDING_DETAIL_BRANCHWISE.rpt",
+  "title": "Sal Outstanding Detail Branchwise"
+ },
+ {
+  "id": 289,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_OUTSTANDING_SUMMARY.rpt",
+  "title": "Sal Outstanding Summary"
+ },
+ {
+  "id": 290,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_OUTSTANDING_SUMMARY_BRANCHWISE.rpt",
+  "title": "Sal Outstanding Summary Branchwise"
+ },
+ {
+  "id": 291,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_RECEIVABLES_DETAILS.rpt",
+  "title": "Sal Receivables Details"
+ },
+ {
+  "id": 292,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_RECEIVABLES_DETAILS_BRANCHWISE.rpt",
+  "title": "Sal Receivables Details Branchwise"
+ },
+ {
+  "id": 293,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_RECEIVABLES_DETAILS_BRANCHWISE_INDIVIDUAL.rpt",
+  "title": "Sal Receivables Details Branchwise Individual"
+ },
+ {
+  "id": 294,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_RECEIVABLES_OUTSTANDING_DETAILS.rpt",
+  "title": "Sal Receivables Outstanding Details"
+ },
+ {
+  "id": 295,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_RECEIVABLES_OUTSTANDING_SUMMARY.rpt",
+  "title": "Sal Receivables Outstanding Summary"
+ },
+ {
+  "id": 296,
+  "group": "Sales — Receivable/Outstanding",
+  "file": "SAL_RECEIVABLES_SUMMARY.rpt",
+  "title": "Sal Receivables Summary"
+ },
+ {
+  "id": 297,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER.rpt",
+  "title": "Sal Register"
+ },
+ {
+  "id": 298,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_BRANCHWISE.rpt",
+  "title": "Sal Register Branchwise"
+ },
+ {
+  "id": 299,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_BRANCHWISE_SUMM.rpt",
+  "title": "Sal Register Branchwise Summ"
+ },
+ {
+  "id": 300,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_INDIVIDUAL.rpt",
+  "title": "Sal Register Individual"
+ },
+ {
+  "id": 301,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_INDIVIDUAL_BRANCHWISE.rpt",
+  "title": "Sal Register Individual Branchwise"
+ },
+ {
+  "id": 302,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_INDIVIDUAL_BRANCHWISE_SUMM.rpt",
+  "title": "Sal Register Individual Branchwise Summ"
+ },
+ {
+  "id": 303,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_INDIVIDUAL_SUMM.rpt",
+  "title": "Sal Register Individual Summ"
+ },
+ {
+  "id": 304,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_NET_SALE.rpt",
+  "title": "Sal Register Net Sale"
+ },
+ {
+  "id": 305,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_SUMM.rpt",
+  "title": "Sal Register Summ"
+ },
+ {
+  "id": 306,
+  "group": "Sales — Register",
+  "file": "SAL_REGISTER_WITH_VAT.rpt",
+  "title": "Sal Register With Vat"
+ },
+ {
+  "id": 307,
+  "group": "Sales — Return",
+  "file": "SAL_RETURN.rpt",
+  "title": "Sal Return"
+ },
+ {
+  "id": 308,
+  "group": "Sales — Return",
+  "file": "SAL_RETURN_HALF.rpt",
+  "title": "Sal Return Half"
+ },
+ {
+  "id": 309,
+  "group": "Sales — Sales Order",
+  "file": "SAL_SALES_ORDER.rpt",
+  "title": "Sal Sales Order"
+ },
+ {
+  "id": 310,
+  "group": "Sales — Sales Order",
+  "file": "SAL_SALES_ORDER_DELIVERY.rpt",
+  "title": "Sal Sales Order Delivery"
+ },
+ {
+  "id": 311,
+  "group": "Sales — Sales Order",
+  "file": "SAL_SALES_ORDER_FC.rpt",
+  "title": "Sal Sales Order Fc"
+ },
+ {
+  "id": 312,
+  "group": "Sales — Sales Order",
+  "file": "SAL_SALES_ORDER_HALF.rpt",
+  "title": "Sal Sales Order Half"
+ },
+ {
+  "id": 313,
+  "group": "Sales — Sales Order",
+  "file": "SAL_SALES_ORDER_WITH_HF.rpt",
+  "title": "Sal Sales Order With Hf"
+ },
+ {
+  "id": 314,
+  "group": "Sales — অন্যান্য",
+  "file": "SAL_PARTYWISE_ITEM_SUMMARY.rpt",
+  "title": "Sal Partywise Item Summary"
+ },
+ {
+  "id": 315,
+  "group": "Sales — অন্যান্য",
+  "file": "SAL_PARTYWISE_ITEM_SUMMARY_ALL.rpt",
+  "title": "Sal Partywise Item Summary All"
+ },
+ {
+  "id": 316,
+  "group": "Sales — অন্যান্য",
+  "file": "SAL_PRODUCTWISE_ITEM_SUMMARY.rpt",
+  "title": "Sal Productwise Item Summary"
+ },
+ {
+  "id": 317,
+  "group": "Sales — অন্যান্য",
+  "file": "SAL_PRODUCTWISE_ITEM_SUMMARY_ALL.rpt",
+  "title": "Sal Productwise Item Summary All"
+ },
+ {
+  "id": 318,
+  "group": "System — Audit",
+  "file": "AUDIT_WORKSTATION_LIST.rpt",
+  "title": "Audit Workstation List"
+ },
+ {
+  "id": 319,
+  "group": "System — Audit",
+  "file": "SYS_AUDIT.rpt",
+  "title": "Sys Audit"
+ },
+ {
+  "id": 320,
+  "group": "System — Audit",
+  "file": "SYS_AUDIT_MASTER.rpt",
+  "title": "Sys Audit Master"
+ },
+ {
+  "id": 321,
+  "group": "System — Audit",
+  "file": "SYS_AUDIT_USER.rpt",
+  "title": "Sys Audit User"
+ },
+ {
+  "id": 322,
+  "group": "System — Audit",
+  "file": "SYS_AUDIT_USER_MASTER.rpt",
+  "title": "Sys Audit User Master"
+ },
+ {
+  "id": 323,
+  "group": "VAT/Mushak",
+  "file": "MUSUK_11.rpt",
+  "title": "Musuk 11"
+ },
+ {
+  "id": 324,
+  "group": "অন্যান্য",
+  "file": "_MARK.rpt",
+  "title": " Mark"
+ }
+]

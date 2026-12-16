@@ -1,0 +1,2019 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Dealer ERP</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#14532d">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6f4;color:#17231a}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#14532d;color:#fff;font-weight:650}
+button.secondary{background:#e7eee8;color:#14532d}button.danger{background:#991b1b}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5cc;border-radius:10px;background:#fff}
+label{font-size:13px;font-weight:650;color:#405047;display:block;margin-bottom:5px}.field{margin-bottom:12px}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}.card{background:#fff;border:1px solid #dde5dd;border-radius:16px;padding:18px;box-shadow:0 4px 20px #0000000d}
+.login-card{width:min(420px,100%)}.brand{font-size:28px;font-weight:800;color:#14532d}.muted{color:#68766c;font-size:14px}
+#app{display:none;min-height:100vh}aside{width:238px;background:#102a1a;color:#fff;padding:18px;position:fixed;inset:0 auto 0 0;overflow:auto}
+aside .brand{color:#fff;font-size:21px}nav{margin-top:20px;display:grid;grid-template-columns:1fr;gap:5px}nav button{text-align:left;background:transparent;color:#dbe7dd;padding:10px 12px}
+nav button.active,nav button:hover{background:#1d4a2d;color:#fff}main{margin-left:238px;padding:22px;max-width:1280px}
+.top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:18px}.top h1{margin:0;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.stat{font-size:26px;font-weight:800;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+section.page{display:none}section.page.active{display:block}h2{margin-top:0}table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:9px;border-bottom:1px solid #e5ebe5;text-align:left;font-size:14px;vertical-align:top}th{background:#eef4ee}
+.table-wrap{overflow:auto;border:1px solid #dde5dd;border-radius:14px;background:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e7eee8;color:#14532d;font-size:12px;font-weight:700}
+.badge.warn{background:#fef3c7;color:#92400e}.toast{position:fixed;right:18px;bottom:18px;background:#17231a;color:#fff;padding:13px 16px;border-radius:12px;display:none;max-width:90vw;z-index:20}
+@media(max-width:820px){aside{position:static;width:auto}main{margin:0;padding:16px}#app{display:none}.two,.three{grid-template-columns:1fr}nav{grid-template-columns:1fr}}
+@media print{aside,.top .row,button{display:none!important}main{margin:0}}
+.scan-modal{display:none;position:fixed;inset:0;background:#000c;z-index:50;place-items:center;padding:16px}
+.scan-box{background:#fff;border-radius:16px;padding:16px;width:min(520px,100%)}
+.scan-box video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+
+input.invalid,select.invalid,textarea.invalid{border:2px solid #c62828!important;background:#fff5f5}
+.field-error{color:#c62828;font-size:12px;margin-top:3px}
+kbd{background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:4px;padding:1px 6px;font-size:12px}
+#shortcutHelp{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+#shortcutHelp .box{background:#fff;max-width:560px;margin:6vh auto;padding:22px;border-radius:14px;max-height:84vh;overflow:auto}
+
+/* ---- Responsive + auto-hide sidebar (v0.8) ---- */
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+img,svg,video{max-width:100%;height:auto}
+aside{z-index:60;transition:transform .28s ease,width .28s ease;scrollbar-width:thin}
+main{transition:margin-left .28s ease;max-width:1400px;width:auto}
+#sidebarOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55}
+#menuBtn{display:inline-flex;align-items:center;gap:6px}
+.nav-group{margin:14px 4px 5px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fb598;font-weight:800}
+nav button{display:flex;align-items:center;gap:9px;width:100%;white-space:nowrap}
+nav button .nav-icon{width:20px;text-align:center;flex:0 0 20px}
+nav button.sub{padding:7px 12px 7px 40px;font-size:13px;color:#b9cec0}
+.sidebar-tools{display:flex;gap:8px;margin-top:14px}
+.sidebar-tools button{flex:1;background:#1d4a2d;color:#fff;padding:8px;font-size:13px}
+body.sidebar-collapsed aside{width:66px;padding:18px 10px}
+body.sidebar-collapsed main{margin-left:66px}
+body.sidebar-collapsed aside .brand,body.sidebar-collapsed #userInfo,
+body.sidebar-collapsed .nav-group,body.sidebar-collapsed nav button .nav-label,
+body.sidebar-collapsed nav button.sub,body.sidebar-collapsed .sidebar-tools{display:none}
+body.sidebar-collapsed aside:hover{width:248px;padding:18px;box-shadow:6px 0 24px rgba(0,0,0,.25)}
+body.sidebar-collapsed aside:hover .brand,body.sidebar-collapsed aside:hover #userInfo,
+body.sidebar-collapsed aside:hover .nav-group,body.sidebar-collapsed aside:hover nav button .nav-label,
+body.sidebar-collapsed aside:hover nav button.sub{display:block}
+body.sidebar-collapsed aside:hover .sidebar-tools{display:flex}
+body.sidebar-hidden aside{transform:translateX(-105%)}
+body.sidebar-hidden main{margin-left:0}
+.table-wrap{max-width:100%;-webkit-overflow-scrolling:touch}
+th,td{word-break:break-word}
+.card{min-width:0;max-width:100%;overflow:hidden}
+section.page{max-width:100%}
+.table-wrap{width:100%}
+.two>*,.three>*,.grid>*{min-width:0}
+@media(max-width:1180px){
+  .three{grid-template-columns:repeat(2,1fr)}
+  main{padding:18px}
+}
+@media(max-width:1024px){
+  aside{width:min(288px,86vw);transform:translateX(-105%);box-shadow:8px 0 28px rgba(0,0,0,.3)}
+  body.sidebar-open aside{transform:translateX(0)}
+  body.sidebar-open #sidebarOverlay{display:block}
+  main{margin-left:0!important;padding:16px}
+  body.sidebar-collapsed aside{width:min(288px,86vw);padding:18px}
+  body.sidebar-collapsed aside .brand,body.sidebar-collapsed #userInfo,
+  body.sidebar-collapsed .nav-group,body.sidebar-collapsed nav button .nav-label,
+  body.sidebar-collapsed nav button.sub{display:block}
+  body.sidebar-collapsed .sidebar-tools{display:flex}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  main{padding:12px}
+  .top{flex-direction:column;align-items:stretch}
+  .top h1{font-size:22px}
+  .top .row{width:100%}
+  .top .row button{flex:1;padding:9px 8px;font-size:13px}
+  .three{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .card{padding:14px;border-radius:13px}
+  .stat{font-size:21px;word-break:break-word}
+  input,select,textarea{font-size:16px;padding:11px}
+  button{min-height:42px}
+  th,td{padding:7px;font-size:13px;white-space:nowrap}
+  .card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .table-wrap table{display:table}
+  .toast{left:12px;right:12px;bottom:12px;max-width:none}
+  #shortcutHelp .box{margin:3vh 12px;padding:16px}
+  h2{font-size:19px}h3{font-size:16px}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr 1fr}
+  .top .row button{font-size:12px;padding:8px 5px}
+  aside{width:86vw}
+}
+@media print{
+  aside,#sidebarOverlay,#menuBtn,.top .row,button{display:none!important}
+  main{margin:0!important;padding:0;max-width:none}
+  .card{box-shadow:none;border:0}
+}
+body.dark{background:#0f172a;color:#e5e7eb}
+body.dark .card{background:#1e293b;color:#e5e7eb;border-color:#334155}
+body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#e5e7eb;border-color:#475569}
+body.dark .sidebar{background:#020617}body.dark .topbar{background:#1e293b;color:#e5e7eb}
+body.dark table th{background:#334155;color:#fff}body.dark table td{border-color:#334155}
+body.dark .muted{color:#94a3b8}
+</style>
+</head>
+<body>
+<div id="login"><div class="card login-card">
+  <div class="brand">Mobile Dealer ERP</div>
+  <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
+  <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
+  <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
+  <div class="field"><label>2FA Code (চালু থাকলে)</label><input id="totpCode" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার Code"></div>
+  <button style="width:100%" onclick="login()">Login করুন</button>
+  <p class="muted">Demo login: admin / admin123 — আসল ব্যবহারের আগে Password বদলাতে হবে।</p>
+</div></div>
+
+<div id="app">
+<div id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside id="sidebar">
+  <div class="brand">Mobile Dealer ERP</div>
+  <div id="userInfo" class="muted" style="color:#bcd0bf"></div>
+  <nav id="nav"></nav>
+  <div class="sidebar-tools">
+    <button onclick="togglePin()" id="pinBtn" title="Sidebar স্থির রাখুন">📌 Pin</button>
+    <button onclick="hideSidebar()" title="Sidebar লুকান">◀ লুকান</button>
+  </div>
+</aside>
+<main>
+  <div class="top"><div class="row" style="flex-wrap:nowrap"><button id="menuBtn" class="secondary" onclick="toggleSidebar()" aria-label="মেনু">☰</button><div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="todayLine"></div></div></div>
+  <div class="row"><span id="netBadge" class="badge">Online</span><span id="queueBadge" class="badge warn">Offline Queue: 0</span>
+  <button class="secondary" onclick="syncQueue()">Sync করুন</button><button class="secondary" onclick="toggleShortcuts()">⌨ Shortcut (F1)</button><button class="secondary" onclick="logout()">Logout</button></div></div>
+
+  <section id="page-dashboard" class="page active">
+    <div class="grid" id="dashCards"></div>
+    <div class="two" style="margin-top:16px">
+      <div class="card"><h2>Brand অনুযায়ী স্টক</h2><div id="brandStock"></div></div>
+      <div class="card"><h2>Cash / Bank / Mobile Banking</h2><div id="accountBalances"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>সাম্প্রতিক বিক্রয়</h2><div id="recentSales"></div></div>
+  </section>
+
+  <section id="page-master" class="page">
+    <div class="two">
+      <div class="card"><h2>নতুন Master তথ্য</h2>
+        <div class="field"><label>ধরন</label><select id="masterKind" onchange="masterFields()"></select></div>
+        <div id="masterForm"></div><button onclick="saveMaster()">সংরক্ষণ করুন</button>
+      </div>
+      <div class="card"><h2>বর্তমান Master তথ্য</h2><div id="masterLists"></div></div>
+    </div>
+  </section>
+
+  <section id="page-purchase" class="page"><div class="card"><h2>Purchase Entry</h2>
+    <div class="three">
+      <div class="field"><label>Supplier</label><select id="purSupplier"></select></div>
+      <div class="field"><label>Branch/Shop</label><select id="purBranch"></select></div>
+      <div class="field"><label>তারিখ</label><input id="purDate" type="date"></div>
+      <div class="field"><label>Model / Variant</label><select id="purVariant"></select></div>
+      <div class="field"><label>ক্রয়মূল্য (প্রতিটি)</label><input id="purCost" type="number" min="0"></div>
+      <div class="field"><label>পরিশোধিত টাকা</label><input id="purPaid" type="number" min="0" value="0"></div>
+      <div class="field"><label>কোন হিসাব থেকে পরিশোধ</label><select id="purAccount"></select></div>
+    </div>
+    <div class="field"><label>IMEI তালিকা — প্রতি লাইনে একটি IMEI, প্রয়োজনে IMEI1,IMEI2</label><div class="row" style="margin-bottom:8px"><button type="button" class="secondary" onclick="startScan('purImeis','append')">📷 ক্যামেরা দিয়ে IMEI Scan</button></div><textarea id="purImeis" rows="7" placeholder="356789012345678&#10;356789012345679"></textarea></div>
+    <button onclick="savePurchase()">Purchase সংরক্ষণ করুন</button>
+  </div></section>
+
+  <section id="page-sale" class="page"><div class="card"><h2>Sales / POS Invoice</h2>
+    <div class="three">
+      <div class="field"><label>Dealer / Customer</label><select id="saleParty"></select></div>
+      <div class="field"><label>Branch/Shop</label><select id="saleBranch"></select></div>
+      <div class="field"><label>তারিখ</label><input id="saleDate" type="date"></div>
+      <div class="field"><label>SR-এর নাম</label><input id="saleSr" placeholder="SR নাম"></div>
+      <div class="field"><label>ছাড়</label><input id="saleDiscount" type="number" min="0" value="0"></div>
+      <div class="field"><label>আদায় করা টাকা</label><input id="salePaid" type="number" min="0" value="0"></div>
+      <div class="field"><label>কোন হিসাবে টাকা ঢুকবে</label><select id="saleAccount"></select></div>
+    </div>
+    <div class="field"><label>IMEI ও বিক্রয়মূল্য — প্রতি লাইনে IMEI,দাম</label><div class="row" style="margin-bottom:8px"><button type="button" class="secondary" onclick="startScan('saleItems','sale')">📷 ক্যামেরা দিয়ে IMEI Scan</button></div><textarea id="saleItems" rows="7" placeholder="356789012345678,14500"></textarea></div>
+    <button onclick="saveSale()">বিক্রয় সংরক্ষণ ও Invoice তৈরি</button>
+    <div id="saleResult" style="margin-top:14px"></div>
+    <hr style="border:0;border-top:1px solid #e5ebe5;margin:18px 0">
+    <h3>আগের Invoice আবার Print করুন</h3>
+    <div class="row"><input id="reprintRef" placeholder="Invoice নম্বর (যেমন INV-...)" style="max-width:320px">
+    <button class="secondary" onclick="printInvoice($('reprintRef').value.trim(),'80')">80mm Thermal</button>
+    <button class="secondary" onclick="printInvoice($('reprintRef').value.trim(),'58')">58mm Thermal</button>
+    <button class="secondary" onclick="printInvoice($('reprintRef').value.trim(),'a4')">A4</button></div>
+  </div></section>
+
+  <section id="page-stock" class="page">
+    <div class="row" style="margin-bottom:14px"><button onclick="loadReport('stock','stockReport')">Current Stock</button>
+    <button class="secondary" onclick="loadReport('imei','stockReport')">IMEI তালিকা</button>
+    <button class="secondary" onclick="loadReport('low-stock','stockReport')">Low Stock</button></div>
+    <div class="two" style="margin-bottom:16px">
+      <div class="card"><h2>Stock Transfer</h2><div class="field"><label>IMEI</label><input id="transferImei"></div><div class="row" style="margin-bottom:10px"><button type="button" class="secondary" onclick="startScan('transferImei','single')">📷 Scan</button></div>
+      <div class="field"><label>যে Branch/Shop-এ যাবে</label><select id="transferBranch"></select></div>
+      <button onclick="saveTransfer()">Transfer করুন</button></div>
+      <div class="card"><h2>Return</h2><div class="field"><label>IMEI</label><input id="returnImei"></div>
+      <div class="field"><label>ধরন</label><select id="returnType"><option value="sales_return">Sales Return</option><option value="purchase_return">Purchase Return</option></select></div>
+      <div class="field"><label>Branch/Shop</label><select id="returnBranch"></select></div>
+      <button onclick="saveReturn()">Return সংরক্ষণ</button></div>
+    </div>
+    <div id="stockReport"></div>
+  </section>
+
+  <section id="page-money" class="page"><div class="two">
+    <div class="card"><h2>Collection Entry</h2>
+      <div class="field"><label>Dealer/Customer</label><select id="colParty"></select></div>
+      <div class="field"><label>Branch/Shop</label><select id="colBranch"></select></div>
+      <div class="field"><label>তারিখ</label><input id="colDate" type="date"></div>
+      <div class="field"><label>পরিমাণ</label><input id="colAmount" type="number" min="0"></div>
+      <div class="field"><label>কোন হিসাবে ঢুকবে</label><select id="colAccount"></select></div>
+      <div class="field"><label>Reference</label><input id="colRef"></div>
+      <button onclick="saveCollection()">আদায় সংরক্ষণ</button></div>
+    <div class="card"><h2>Expense / Payment</h2>
+      <div class="field"><label>ধরন</label><select id="payKind"><option value="expense">Expense</option><option value="supplier_payment">Supplier Payment</option></select></div>
+      <div class="field"><label>Supplier (প্রযোজ্য হলে)</label><select id="payParty"></select></div>
+      <div class="field"><label>Branch/Shop</label><select id="payBranch"></select></div>
+      <div class="field"><label>তারিখ</label><input id="payDate" type="date"></div>
+      <div class="field"><label>খরচের খাত</label><input id="payHead" placeholder="ভাড়া / বেতন / পরিবহন"></div>
+      <div class="field"><label>পরিমাণ</label><input id="payAmount" type="number" min="0"></div>
+      <div class="field"><label>কোন হিসাব থেকে যাবে</label><select id="payAccount"></select></div>
+      <button onclick="savePayment()">পরিশোধ সংরক্ষণ</button></div>
+    <div class="card"><h2>Contra (হিসাব থেকে হিসাবে)</h2>
+      <div class="field"><label>Branch/Shop</label><select id="contraBranch"></select></div>
+      <div class="field"><label>যে হিসাব থেকে</label><select id="contraFrom"></select></div>
+      <div class="field"><label>যে হিসাবে</label><select id="contraTo"></select></div>
+      <div class="field"><label>পরিমাণ</label><input id="contraAmount" type="number" min="0"></div>
+      <button onclick="saveContra()">Contra সংরক্ষণ</button></div>
+  </div></section>
+
+  <section id="page-ledger" class="page"><div class="card"><h2>Daily Ledger — ইজা, জমা ও খরচ</h2>
+    <div class="three">
+      <div class="field"><label>Branch/Shop</label><select id="ledBranch"></select></div>
+      <div class="field"><label>তারিখ</label><input id="ledDate" type="date"></div>
+      <div class="field"><label>ইজা (শুরুর জের)</label><input id="ledIja" type="number" value="0"></div>
+    </div>
+    <div class="row"><button class="secondary" onclick="saveIja()">ইজা সংরক্ষণ</button><button class="secondary" onclick="loadLedger()">লেজার দেখুন</button>
+    <button class="secondary" onclick="window.print()">Print / PDF</button></div>
+    <hr style="border:0;border-top:1px solid #e5ebe5;margin:18px 0">
+    <div class="three">
+      <div class="field"><label>ধরন</label><select id="ledType"><option value="deposit">জমা</option><option value="expense">খরচ</option></select></div>
+      <div class="field"><label>নাম / বিবরণ</label><input id="ledName"></div>
+      <div class="field"><label>পরিমাণ</label><input id="ledAmount" type="number" min="0"></div>
+    </div>
+    <button onclick="saveLedgerLine()">লেজারে যোগ করুন</button>
+    <div id="ledgerView" style="margin-top:18px"></div>
+  </div></section>
+
+  <section id="page-reports" class="page">
+    <div class="row" style="margin-bottom:14px" id="reportButtons"></div>
+    <div class="row" style="margin-bottom:14px"><input id="searchBox" placeholder="IMEI, Dealer, Invoice খুঁজুন" style="max-width:420px">
+    <button class="secondary" onclick="globalSearch()">Search</button><button class="secondary" onclick="exportCsv()">Excel/CSV Export</button>
+    <button class="secondary" onclick="window.print()">Print / PDF</button></div>
+    <div id="reportView"></div>
+  </section>
+
+
+  <section id="page-more" class="page">
+    <div class="card" style="margin-bottom:16px"><h2>সতর্কতা (Notifications)</h2><div id="notifView"></div>
+    <button class="secondary" onclick="loadNotifications()">সতর্কতা দেখুন</button></div>
+    <div class="two">
+      <div class="card"><h2>IMEI History ও Warranty Check</h2>
+        <div class="field"><label>IMEI</label><input id="histImei"></div><div class="row" style="margin-bottom:10px"><button type="button" class="secondary" onclick="startScan('histImei','single')">📷 Scan</button></div>
+        <button onclick="imeiHistory()">খুঁজুন</button><div id="histView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>Party Ledger</h2>
+        <div class="field"><label>Dealer / Customer / Supplier</label><select id="ledgerParty"></select></div>
+        <button onclick="partyLedger()">Ledger দেখুন</button>
+        <button class="secondary" onclick="ageingReport()">Due Ageing</button>
+        <div id="partyLedgerView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>Accessories / অন্য পণ্য</h2>
+        <div class="field"><label>নতুন পণ্যের নাম</label><input id="prodName" placeholder="Charger / Cover / Glass"></div>
+        <div class="three"><div class="field"><label>ক্রয়মূল্য</label><input id="prodBuy" type="number"></div>
+        <div class="field"><label>বিক্রয়মূল্য</label><input id="prodSell" type="number"></div>
+        <div class="field"><label>শুরুর স্টক</label><input id="prodStock" type="number" value="0"></div></div>
+        <button class="secondary" onclick="saveProduct()">পণ্য যোগ করুন</button>
+        <hr style="border:0;border-top:1px solid #e5ebe5;margin:16px 0">
+        <div class="field"><label>পণ্য</label><select id="prodSelect"></select></div>
+        <div class="three"><div class="field"><label>ধরন</label><select id="prodType"><option value="sale">বিক্রয়</option><option value="purchase">ক্রয়</option></select></div>
+        <div class="field"><label>পরিমাণ</label><input id="prodQty" type="number" value="1"></div>
+        <div class="field"><label>দাম</label><input id="prodRate" type="number"></div></div>
+        <div class="field"><label>আদায়/পরিশোধ</label><input id="prodPaid" type="number" value="0"></div>
+        <button onclick="productTxn()">সংরক্ষণ করুন</button><div id="prodView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>Cheque / PDC</h2>
+        <div class="field"><label>Party</label><select id="chqParty"></select></div>
+        <div class="three"><div class="field"><label>ধরন</label><select id="chqType"><option value="received">গ্রহণ</option><option value="payment">প্রদান</option></select></div>
+        <div class="field"><label>Bank</label><input id="chqBank"></div>
+        <div class="field"><label>Cheque নম্বর</label><input id="chqNo"></div>
+        <div class="field"><label>মেয়াদের তারিখ</label><input id="chqDate" type="date"></div>
+        <div class="field"><label>পরিমাণ</label><input id="chqAmount" type="number"></div></div>
+        <button onclick="saveCheque()">চেক সংরক্ষণ</button>
+        <button class="secondary" onclick="loadCheques()">PDC তালিকা</button>
+        <div id="chqView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>Warranty / Service Job</h2>
+        <div class="field"><label>IMEI</label><input id="jobImei"></div>
+        <div class="three"><div class="field"><label>ক্রেতার নাম</label><input id="jobCustomer"></div>
+        <div class="field"><label>মোবাইল</label><input id="jobMobile"></div>
+        <div class="field"><label>Service Centre</label><input id="jobCentre"></div></div>
+        <div class="field"><label>সমস্যা</label><input id="jobProblem"></div>
+        <div class="field"><label>সার্ভিস চার্জ</label><input id="jobCharge" type="number" value="0"></div>
+        <button onclick="saveJob()">Job তৈরি করুন</button>
+        <button class="secondary" onclick="loadJobs()">Job তালিকা</button>
+        <div id="jobView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>SR Target ও Commission</h2>
+        <div class="three"><div class="field"><label>SR-এর নাম</label><input id="tgtSr"></div>
+        <div class="field"><label>মাস (YYYY-MM)</label><input id="tgtMonth"></div>
+        <div class="field"><label>বিক্রয় Target</label><input id="tgtSales" type="number"></div>
+        <div class="field"><label>আদায় Target</label><input id="tgtCol" type="number"></div>
+        <div class="field"><label>Commission %</label><input id="tgtComm" type="number" step="0.1"></div></div>
+        <button onclick="saveTarget()">Target সংরক্ষণ</button>
+        <button class="secondary" onclick="targetReport()">Achievement দেখুন</button>
+        <div id="tgtView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>User, Settings ও Password</h2>
+        <div class="three"><div class="field"><label>নতুন Username</label><input id="newUsername"></div>
+        <div class="field"><label>নাম</label><input id="newUserName"></div>
+        <div class="field"><label>Role</label><select id="newUserRole"><option value="salesman">Salesman/SR</option><option value="cashier">Cashier</option><option value="storekeeper">Store Keeper</option><option value="accountant">Accountant</option><option value="viewer">Viewer</option><option value="owner">Owner/Admin</option></select></div></div>
+        <div class="field"><label>নতুন User-এর Password</label><input id="newUserPass" type="password"></div>
+        <button class="secondary" onclick="saveUser()">User তৈরি করুন</button>
+        <hr style="border:0;border-top:1px solid #e5ebe5;margin:16px 0">
+        <div class="field"><label>কোম্পানির নাম (Invoice-এ দেখাবে)</label><input id="setCompany"></div>
+        <div class="field"><label>ঠিকানা ও মোবাইল</label><input id="setAddress"></div>
+        <button class="secondary" onclick="saveSettings()">Settings সংরক্ষণ</button>
+        <hr style="border:0;border-top:1px solid #e5ebe5;margin:16px 0">
+        <div class="field"><label>পুরোনো Password</label><input id="oldPass" type="password"></div>
+        <div class="field"><label>নতুন Password</label><input id="newPass" type="password"></div>
+        <button class="secondary" onclick="changePassword()">Password বদলান</button></div>
+      <div class="card"><h2>Data Import ও Backup</h2>
+        <p class="muted">Party Import CSV শিরোনাম: type,name,mobile,address,area,credit_limit,opening_balance<br>
+        IMEI Stock CSV শিরোনাম: imei1,imei2,variant_id,branch_id,cost_price</p>
+        <div class="field"><label>Import-এর ধরন</label><select id="impKind"><option value="parties">Party (Dealer/Supplier/Customer)</option><option value="imei-stock">IMEI Opening Stock</option></select></div>
+        <div class="field"><label>CSV তথ্য Paste করুন</label><textarea id="impCsv" rows="7"></textarea></div>
+        <button onclick="importCsv()">Import করুন</button>
+        <button class="secondary" onclick="downloadBackup()">Database Backup Download</button>
+        <div id="impView" style="margin-top:12px"></div></div>
+    </div>
+  </section>
+
+
+  <section id="page-accounts" class="page">
+    <div class="row" style="margin-bottom:14px">
+      <button onclick="trialBalance()">Trial Balance</button>
+      <button class="secondary" onclick="profitLoss()">Profit &amp; Loss</button>
+      <button class="secondary" onclick="balanceSheet()">Balance Sheet</button>
+      <button class="secondary" onclick="chartList()">Chart of Accounts</button>
+      <button class="secondary" onclick="journalList()">Journal তালিকা</button>
+      <button class="secondary" onclick="backfill()">পুরোনো এন্ট্রির Journal তৈরি</button>
+      <button class="secondary" onclick="window.print()">Print / PDF</button>
+    </div>
+    <div id="acctView" style="margin-bottom:16px"></div>
+    <div class="two">
+      <div class="card"><h2>Automatic Debit/Credit — Voucher Preview</h2>
+        <p class="muted">Entry Save করার আগেই দেখুন কোন Ledger কত Debit, কোনটা কত Credit হবে। প্রতিটি Dealer/Supplier-এর নিজস্ব Ledger অটোমেটিক তৈরি হয়।</p>
+        <div class="field"><label>Entry-র ধরন</label><select id="pvType">
+          <option value="sale">বিক্রয় (Sale)</option><option value="purchase">ক্রয় (Purchase)</option>
+          <option value="collection">আদায় (Collection)</option>
+          <option value="supplier_payment">Supplier Payment</option>
+          <option value="expense">খরচ (Expense)</option><option value="contra">Contra</option></select></div>
+        <div class="field"><label>Party</label><select id="pvParty"></select></div>
+        <div class="field"><label>Cash/Bank Account</label><select id="pvAccount"></select></div>
+        <div class="three">
+          <div class="field"><label>মোট বিল</label><input id="pvTotal" type="number" value="15000"></div>
+          <div class="field"><label>আদায়/পরিশোধ</label><input id="pvPaid" type="number" value="5000"></div>
+          <div class="field"><label>ছাড়</label><input id="pvDiscount" type="number" value="500"></div>
+        </div>
+        <div class="field"><label>খরচের খাত (Expense হলে)</label><input id="pvHead" placeholder="ভাড়া / পরিবহন"></div>
+        <button onclick="voucherPreview()">Debit/Credit Preview দেখুন</button>
+        <button class="secondary" onclick="partyLedgerList()">Party Ledger তালিকা</button>
+        <button class="secondary" onclick="depreciationRun()">মাসিক Depreciation Journal</button>
+        <div id="pvResult"></div>
+        <hr style="border:0;border-top:1px solid #e5ebe5;margin:16px 0">
+        <h2>Ledger Mapping ও VAT সেটিং (মালিক)</h2>
+        <div id="mapView"></div>
+        <label style="display:block;margin:10px 0"><input type="checkbox" id="mapVatInSales">
+          বিক্রয়ে VAT আলাদা করে VAT Payable Ledger-এ নিন</label>
+        <button class="secondary" onclick="loadMapping()">Mapping দেখুন</button>
+        <button onclick="saveMapping()">Mapping সংরক্ষণ</button>
+      </div>
+      <div class="card"><h2>Manual Journal Voucher</h2>
+        <div class="field"><label>তারিখ</label><input id="jvDate" type="date"></div>
+        <div class="field"><label>বিবরণ</label><input id="jvNarration"></div>
+        <div class="field"><label>লাইন — প্রতি লাইনে LedgerID,Debit,Credit</label>
+        <textarea id="jvLines" rows="5" placeholder="13,10000,0&#10;1,0,10000"></textarea></div>
+        <p class="muted">Ledger ID দেখতে Chart of Accounts খুলুন। Debit ও Credit মোট সমান হতে হবে।</p>
+        <button onclick="saveJournal()">Journal সংরক্ষণ</button></div>
+      <div class="card"><h2>Closing Stock সমন্বয় (P&amp;L)</h2>
+        <p class="muted">মাস/বছর শেষে অবিক্রিত স্টকের মূল্য P&amp;L-এ সমন্বয় করুন। পরিমাণ খালি রাখলে বর্তমান স্টক মূল্য নিজে নিজে বসবে। একই তারিখে দুইবার সমন্বয় হবে না।</p>
+        <div class="field"><label>তারিখ</label><input id="csDate" type="date"></div>
+        <div class="field"><label>Closing Stock-এর মূল্য (খালি রাখলে স্বয়ংক্রিয়)</label><input id="csAmount" type="number" min="0"></div>
+        <button onclick="closingStock()">Closing Stock সমন্বয় দিন</button></div>
+      <div class="card"><h2>নতুন Ledger</h2>
+        <div class="three"><div class="field"><label>Code</label><input id="ledCode" placeholder="650"></div>
+        <div class="field"><label>নাম</label><input id="ledName2"></div>
+        <div class="field"><label>ধরন</label><select id="ledType2"><option value="asset">Asset</option><option value="liability">Liability</option><option value="equity">Equity</option><option value="income">Income</option><option value="expense">Expense</option></select></div></div>
+        <div class="field"><label>শুরুর জের (Debit হলে ধনাত্মক, Credit হলে ঋণাত্মক)</label><input id="ledOpening" type="number" value="0"></div>
+        <button class="secondary" onclick="saveLedger()">Ledger যোগ করুন</button>
+        <hr style="border:0;border-top:1px solid #e5ebe5;margin:16px 0">
+        <h2>Ledger Report</h2>
+        <div class="field"><label>Ledger ID</label><input id="ledReportId" type="number"></div>
+        <button class="secondary" onclick="ledgerReport()">Ledger দেখুন</button></div>
+      <div class="card"><h2>Employee</h2>
+        <div class="three"><div class="field"><label>নাম</label><input id="empName"></div>
+        <div class="field"><label>পদবি</label><input id="empDesignation"></div>
+        <div class="field"><label>মোবাইল</label><input id="empMobile"></div>
+        <div class="field"><label>মূল বেতন</label><input id="empBasic" type="number"></div>
+        <div class="field"><label>ভাতা</label><input id="empAllowance" type="number" value="0"></div></div>
+        <button onclick="saveEmployee()">Employee যোগ করুন</button>
+        <div id="empView" style="margin-top:12px"></div></div>
+      <div class="card"><h2>Attendance ও Payroll</h2>
+        <div class="three"><div class="field"><label>Employee</label><select id="attEmployee"></select></div>
+        <div class="field"><label>মাস (YYYY-MM)</label><input id="payMonth"></div>
+        <div class="field"><label>উপস্থিত দিন</label><input id="attPresent" type="number" value="30"></div>
+        <div class="field"><label>অনুপস্থিত দিন</label><input id="attAbsent" type="number" value="0"></div>
+        <div class="field"><label>ছুটির দিন</label><input id="attLeave" type="number" value="0"></div></div>
+        <button class="secondary" onclick="saveAttendance()">Attendance সংরক্ষণ</button>
+        <button onclick="generatePayroll()">মাসের Payroll তৈরি</button>
+        <button class="secondary" onclick="loadPayroll()">Payroll তালিকা / Pay Slip</button>
+        <div id="payView" style="margin-top:12px"></div></div>
+    </div>
+  </section>
+
+  <section id="page-advanced" class="page">
+    <div class="card"><h2>Advanced সুবিধা (Troyee-ধাঁচের)</h2>
+      <p class="muted">Price List, Quotation/Order, Stock Damage/Adjustment, Day Close, Data Lock, Fixed Asset, Budget, Scheme/Back Margin Claim, EMI, Bank Reconciliation, Credit Limit, Stock Ageing ও Cash Flow।</p>
+      <button class="secondary" onclick="loadAdvanced()">তথ্য Refresh করুন</button>
+      <span id="lockInfo" class="badge warn"></span></div>
+    <div class="two">
+      <div class="card"><h2>Price List বদলানো</h2>
+        <div class="field"><label>Model / Variant</label><select id="advVariant"></select></div>
+        <div class="field"><label>Dealer মূল্য</label><input id="advDealerPrice" type="number" min="0"></div>
+        <div class="field"><label>Retail মূল্য</label><input id="advRetailPrice" type="number" min="0"></div>
+        <button onclick="advSavePrice()">মূল্য সংরক্ষণ</button><div id="advPriceHistory"></div></div>
+      <div class="card"><h2>Quotation / Sales Order / Purchase Order</h2>
+        <div class="field"><label>ধরন</label><select id="advOrderType">
+          <option value="quotation">Quotation</option><option value="sales_order">Sales Order</option>
+          <option value="delivery_order">Delivery Order</option><option value="purchase_requisition">Purchase Requisition</option>
+          <option value="purchase_order">Purchase Order</option></select></div>
+        <div class="field"><label>Party</label><select id="advOrderParty"></select></div>
+        <div class="field"><label>পণ্য / বিবরণ</label><input id="advOrderItems" placeholder="যেমন: itel A50 x 50টি"></div>
+        <div class="field"><label>পরিমাণ (Qty)</label><input id="advOrderQty" type="number" min="0"></div>
+        <div class="field"><label>মোট টাকা</label><input id="advOrderAmount" type="number" min="0"></div>
+        <button onclick="advSaveOrder()">Order সংরক্ষণ</button><div id="advOrders"></div></div>
+      <div class="card"><h2>Stock Damage / Lost / Adjustment</h2>
+        <div class="field"><label>IMEI</label><input id="advAdjImei" placeholder="15 সংখ্যার IMEI"></div>
+        <div class="field"><label>অবস্থা</label><select id="advAdjStatus">
+          <option value="damaged">Damaged (নষ্ট)</option><option value="lost">Lost (হারানো)</option>
+          <option value="returned_to_supplier">Supplier-কে ফেরত</option><option value="in_stock">আবার স্টকে ফেরত</option></select></div>
+        <div class="field"><label>কারণ</label><input id="advAdjReason"></div>
+        <button onclick="advSaveAdjustment()">Adjustment সংরক্ষণ</button><div id="advAdjustments"></div></div>
+      <div class="card"><h2>Day Close ও Data Lock</h2>
+        <div class="field"><label>Branch/Shop</label><select id="advBranch"></select></div>
+        <div class="field"><label>গোনা নগদ টাকা</label><input id="advCountedCash" type="number" min="0"></div>
+        <button onclick="advDayClose()">আজকের Day Close করুন</button>
+        <div class="field" style="margin-top:14px"><label>Data Lock — এই তারিখ পর্যন্ত এন্ট্রি বন্ধ</label><input id="advLockUntil" type="date"></div>
+        <button class="secondary" onclick="advDataLock()">Data Lock দিন</button>
+        <button class="secondary" onclick="advDataUnlock()">Lock খুলুন</button>
+        <div id="advDayCloses"></div></div>
+      <div class="card"><h2>Fixed Asset ও Depreciation</h2>
+        <div class="field"><label>Asset-এর নাম</label><input id="advAssetName" placeholder="যেমন: Computer, Furniture"></div>
+        <div class="field"><label>ক্রয়মূল্য</label><input id="advAssetCost" type="number" min="0"></div>
+        <div class="field"><label>আয়ুষ্কাল (বছর)</label><input id="advAssetLife" type="number" min="1" value="5"></div>
+        <button onclick="advSaveAsset()">Asset যোগ করুন</button><div id="advAssets"></div></div>
+      <div class="card"><h2>Budget ও Variance</h2>
+        <div class="field"><label>মাস (YYYY-MM)</label><input id="advBudgetMonth" placeholder="2026-12"></div>
+        <div class="field"><label>খরচের খাত</label><input id="advBudgetHead" placeholder="যেমন: বেতন, ভাড়া"></div>
+        <div class="field"><label>Budget টাকা</label><input id="advBudgetAmount" type="number" min="0"></div>
+        <button onclick="advSaveBudget()">Budget সংরক্ষণ</button><div id="advBudgets"></div></div>
+      <div class="card"><h2>Scheme / Back Margin Claim</h2>
+        <div class="field"><label>Supplier</label><select id="advClaimSupplier"></select></div>
+        <div class="field"><label>Scheme-এর নাম</label><input id="advClaimName"></div>
+        <div class="field"><label>সময়কাল</label><input id="advClaimPeriod" placeholder="যেমন: Dec 2026"></div>
+        <div class="field"><label>Claim টাকা</label><input id="advClaimAmount" type="number" min="0"></div>
+        <button onclick="advSaveClaim()">Claim সংরক্ষণ</button><div id="advClaims"></div></div>
+      <div class="card"><h2>EMI / কিস্তিতে বিক্রয়</h2>
+        <div class="field"><label>Customer</label><select id="advEmiParty"></select></div>
+        <div class="field"><label>পণ্য</label><input id="advEmiItem"></div>
+        <div class="field"><label>মোট মূল্য</label><input id="advEmiTotal" type="number" min="0"></div>
+        <div class="field"><label>Down Payment</label><input id="advEmiDown" type="number" min="0"></div>
+        <div class="field"><label>কিস্তির মাস</label><input id="advEmiMonths" type="number" min="1"></div>
+        <button onclick="advSaveEmi()">EMI Plan তৈরি</button><div id="advEmi"></div></div>
+      <div class="card"><h2>Bank Reconciliation</h2>
+        <div class="field"><label>Bank Account</label><select id="advReconAccount"></select></div>
+        <div class="field"><label>Bank Statement অনুযায়ী জের</label><input id="advReconBalance" type="number"></div>
+        <button onclick="advSaveRecon()">মিলিয়ে দেখুন</button><div id="advRecon"></div></div>
+      <div class="card"><h2>Credit Limit ও Stock Ageing</h2>
+        <div id="advCredit"></div><div id="advAgeing"></div></div>
+      <div class="card"><h2>বিশ্লেষণ Report</h2>
+        <button class="secondary" onclick="advCashFlow()">Cash Flow</button>
+        <button class="secondary" onclick="advInterest()">বকেয়ার সুদ হিসাব</button>
+        <div id="advAnalysis"></div></div>
+    </div>
+  </section>
+
+  <section id="page-detail" class="page">
+    <div class="card"><h2>বিস্তারিত Feature (Troyee আংশিক আইটেম)</h2>
+      <p class="muted">Voucher Type/Print, Cost Centre, Payment Terms, Bill-wise, VAT/Mushak, Gift/Bonus, Carrier, Stock Group/Category/Unit/Rack/Batch, Revaluation, Landed Cost, Group Consolidation, Company Options, Rebuild, Calculator ও বিস্তারিত Report।</p>
+      <button class="secondary" onclick="loadDetail()">তথ্য Refresh করুন</button>
+      <button class="secondary" onclick="detailRebuild()">Database Rebuild / Re-index</button>
+      <span id="detailDbInfo" class="badge"></span></div>
+    <div class="two">
+      <div class="card"><h2>Configuration Master</h2>
+        <div class="field"><label>ধরন</label><select id="dtConfigKind">
+          <option value="voucher_type">Voucher Type</option><option value="voucher_print">Voucher Printing</option>
+          <option value="cost_category">Cost Category</option><option value="cost_centre">Cost Centre</option>
+          <option value="payment_term">Payment Terms</option><option value="billwise_template">Bill-wise Template</option>
+          <option value="vat_mushak">VAT / Mushak</option><option value="gift_config">Gift Configuration</option>
+          <option value="bonus_config">Bonus Configuration</option><option value="invoice_config">Invoice Configuration</option>
+          <option value="purchase_price_config">Purchase Price Configuration</option><option value="carrier">Carrier</option>
+          <option value="stock_group">Stock Group</option><option value="stock_category">Stock Category</option>
+          <option value="unit">Measurement Unit</option><option value="rack">Rack</option><option value="batch">Batch / Log</option>
+          <option value="standard_cost">Standard Cost</option><option value="cheque_format">Bank / Cheque Format</option>
+          <option value="group_company">Group Company</option><option value="company_option">Company Options</option>
+          <option value="backup_path">Backup Path</option></select></div>
+        <div class="field"><label>নাম</label><input id="dtConfigName"></div>
+        <div class="field"><label>মান / Value</label><input id="dtConfigValue"></div>
+        <button onclick="dtSaveConfig()">Configuration সংরক্ষণ</button>
+        <div id="dtConfigList"></div></div>
+      <div class="card"><h2>SR Ledger ও Cost Allocation</h2>
+        <div class="field"><label>SR-এর নাম</label><input id="dtSrName"></div>
+        <div class="field"><label>মোবাইল</label><input id="dtSrMobile"></div>
+        <div class="field"><label>এলাকা</label><input id="dtSrArea"></div>
+        <div class="field"><label>Commission %</label><input id="dtSrCommission" type="number" min="0"></div>
+        <button onclick="dtSaveSr()">SR Ledger যোগ করুন</button>
+        <div id="dtSrList"></div>
+        <h3>Cost Centre Allocation</h3>
+        <div class="field"><label>Cost Centre</label><input id="dtCostCentre" placeholder="Main Shop / Godown"></div>
+        <div class="field"><label>Category</label><input id="dtCostCategory" placeholder="বেতন / ভাড়া"></div>
+        <div class="field"><label>টাকা</label><input id="dtCostAmount" type="number" min="0"></div>
+        <button onclick="dtSaveCostAlloc()">Allocation সংরক্ষণ</button>
+        <div id="dtCostSummary"></div></div>
+      <div class="card"><h2>VAT / Mushak Calculator ও Calculator</h2>
+        <div class="field"><label>টাকার পরিমাণ</label><input id="dtVatAmount" type="number" min="0"></div>
+        <div class="field"><label>VAT হার %</label><input id="dtVatRate" type="number" value="15"></div>
+        <button onclick="dtVatCalc(0)">VAT যোগ করে হিসাব</button>
+        <button class="secondary" onclick="dtVatCalc(1)">VATসহ দাম থেকে আলাদা করুন</button>
+        <div id="dtVatResult"></div>
+        <h3>সাধারণ Calculator</h3>
+        <div class="field"><label>হিসাব লিখুন (যেমন 1500*12+500)</label><input id="dtCalcExpr"></div>
+        <button onclick="dtCalc()">হিসাব করুন</button> <span id="dtCalcResult" class="stat"></span></div>
+      <div class="card"><h2>Bill-wise হিসাব ও বকেয়া Reminder</h2>
+        <div class="field"><label>Party</label><select id="dtBillParty"></select></div>
+        <button onclick="dtBillWise()">Bill-wise দেখুন</button>
+        <div id="dtBillResult"></div>
+        <h3>৩০ দিনের বেশি বকেয়া (Reminder)</h3><div id="dtReminders"></div></div>
+      <div class="card"><h2>Stock Revaluation ও Landed Cost</h2>
+        <div class="field"><label>Model / Variant</label><select id="dtRevalVariant"></select></div>
+        <div class="field"><label>নতুন ক্রয়মূল্য / Standard Cost</label><input id="dtRevalValue" type="number" min="0"></div>
+        <button onclick="dtRevalue()">Revaluation করুন</button>
+        <h3>Purchase Cost Appropriation (পরিবহন খরচ ভাগ)</h3>
+        <div class="field"><label>Purchase ID</label><input id="dtLandedPurchase" type="number" min="1"></div>
+        <div class="field"><label>খরচের খাত</label><input id="dtLandedHead" placeholder="পরিবহন"></div>
+        <div class="field"><label>মোট খরচ</label><input id="dtLandedAmount" type="number" min="0"></div>
+        <button onclick="dtLanded()">IMEI অনুযায়ী ভাগ করুন</button>
+        <div id="dtRevalList"></div></div>
+      <div class="card"><h2>Voucher List, Reverse ও Delete Log</h2>
+        <div id="dtVouchers"></div>
+        <h3>Delete / Reverse Log</h3><div id="dtDeleteLog"></div></div>
+      <div class="card"><h2>আর্থিক বিশ্লেষণ</h2><div id="dtFinance"></div></div>
+      <div class="card"><h2>Group Summary ও General Ledger</h2><div id="dtGroup"></div></div>
+      <div class="card"><h2>তুলনামূলক মাসিক ও লাভজনকতা</h2><div id="dtComparative"></div></div>
+      <div class="card"><h2>Stock বিস্তারিত Report</h2><div id="dtStockReports"></div></div>
+      <div class="card"><h2>Branch / Group Consolidation</h2><div id="dtConsolidation"></div>
+        <div class="field"><label>Company Split — Branch ID</label><input id="dtSplitBranch" type="number" min="1" value="1"></div>
+        <button class="secondary" onclick="dtCompanySplit()">Branch-এর ডেটা Export (JSON)</button></div>
+      <div class="card"><h2>Customer / Supplier Balance Graph</h2>
+        <h3>Customer বিক্রয় ও বকেয়া (মাসভিত্তিক)</h3><div id="fnCustomerGraph"></div>
+        <h3>Supplier ক্রয় ও বকেয়া (মাসভিত্তিক)</h3><div id="fnSupplierGraph"></div></div>
+      <div class="card"><h2>Company Install / Edit / Select</h2>
+        <div id="fnCompanies"></div>
+        <div class="field"><label>নতুন Company-এর নাম</label><input id="fnCompanyName"></div>
+        <div class="field"><label>ঠিকানা</label><input id="fnCompanyAddress"></div>
+        <div class="field"><label>মোবাইল</label><input id="fnCompanyPhone"></div>
+        <div class="field"><label>TIN</label><input id="fnCompanyTin"></div>
+        <div class="field"><label>Trade License</label><input id="fnCompanyLicense"></div>
+        <button onclick="fnSaveCompany()">Company যোগ করুন</button></div>
+      <div class="card"><h2>Registration</h2>
+        <div class="field"><label>License নম্বর</label><input id="fnRegLicense"></div>
+        <div class="field"><label>মালিকের নাম</label><input id="fnRegOwner"></div>
+        <div class="field"><label>মেয়াদ শেষ</label><input id="fnRegUntil" type="date"></div>
+        <div class="field"><label>অনুমোদিত User সংখ্যা</label><input id="fnRegUsers" type="number" min="1"></div>
+        <div class="field"><label>অনুমোদিত Branch সংখ্যা</label><input id="fnRegBranches" type="number" min="1"></div>
+        <button onclick="fnSaveRegistration()">Registration সংরক্ষণ</button>
+        <div id="fnRegInfo"></div></div>
+      <div class="card"><h2>Options (পূর্ণাঙ্গ)</h2>
+        <div class="field"><label>ভাষা</label><select id="optLanguage"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+        <div class="field"><label>মুদ্রার চিহ্ন</label><input id="optCurrency" value="৳"></div>
+        <div class="field"><label>তারিখের ধরন</label><select id="optDateFormat"><option>DD-MM-YYYY</option><option>YYYY-MM-DD</option><option>MM/DD/YYYY</option></select></div>
+        <div class="field"><label>Invoice Prefix</label><input id="optInvoicePrefix" value="INV"></div>
+        <div class="field"><label>Negative Stock</label><select id="optNegative"><option value="no">আটকানো</option><option value="yes">অনুমতি</option></select></div>
+        <div class="field"><label>Credit Limit যাচাই</label><select id="optCredit"><option value="yes">চালু</option><option value="no">বন্ধ</option></select></div>
+        <div class="field"><label>Auto Backup</label><select id="optBackup"><option value="daily">প্রতিদিন</option><option value="weekly">সাপ্তাহিক</option><option value="off">বন্ধ</option></select></div>
+        <div class="field"><label>Theme</label><select id="optTheme"><option value="green">সবুজ</option><option value="blue">নীল</option><option value="dark">গাঢ়</option></select></div>
+        <div class="field"><label>VAT হার %</label><input id="optVat" type="number" value="15"></div>
+        <div class="field"><label>সাধারণ Warranty (মাস)</label><input id="optWarranty" type="number" value="12"></div>
+        <div class="field"><label>Low Stock সতর্কতা (টি)</label><input id="optLowStock" type="number" value="5"></div>
+        <button onclick="fnSaveOptions()">Options সংরক্ষণ</button></div>
+      <div class="card"><h2>Multi-Currency ও Exchange Rate</h2>
+        <div id="fnCurrencies"></div>
+        <div class="field"><label>Currency Code (USD/EUR/CNY)</label><input id="fnFxCode" maxlength="3"></div>
+        <div class="field"><label>নাম</label><input id="fnFxName"></div>
+        <div class="field"><label>চিহ্ন</label><input id="fnFxSymbol"></div>
+        <div class="field"><label>Exchange Rate (১ একক = কত টাকা)</label><input id="fnFxRate" type="number" step="0.01" min="0"></div>
+        <button onclick="fnSaveCurrency()">Currency/Rate সংরক্ষণ</button>
+        <h3>বৈদেশিক মুদ্রার Voucher</h3>
+        <div class="field"><label>পরিমাণ</label><input id="fnFxAmount" type="number" min="0"></div>
+        <button onclick="fnFxVoucher()">টাকায় রূপান্তর করে Voucher</button>
+        <div id="fnFxResult"></div></div>
+      <div class="card"><h2>Manufacturing / Production</h2>
+        <p class="muted">আগে Accessories পেজে Finished ও Component পণ্য তৈরি করুন, তারপর BOM/Formula দিন।</p>
+        <div class="field"><label>Finished Product ID</label><input id="fnBomFinished" type="number" min="1"></div>
+        <div class="field"><label>Component Product ID</label><input id="fnBomComponent" type="number" min="1"></div>
+        <div class="field"><label>প্রতি এককে Component পরিমাণ</label><input id="fnBomQty" type="number" step="0.01" min="0"></div>
+        <button onclick="fnSaveBom()">BOM/Formula যোগ করুন</button>
+        <div id="fnBomList"></div>
+        <h3>Production Voucher</h3>
+        <div class="field"><label>উৎপাদনের পরিমাণ</label><input id="fnProdQty" type="number" min="0"></div>
+        <div class="field"><label>Markup %</label><input id="fnProdMarkup" type="number" min="0"></div>
+        <div class="field"><label>অবস্থা</label><select id="fnProdStatus"><option value="completed">সম্পন্ন</option><option value="in_progress">চলমান (WIP)</option></select></div>
+        <button onclick="fnProduction()">Production সংরক্ষণ</button>
+        <button class="secondary" onclick="fnProductionReport()">Production Report</button>
+        <div id="fnProductionList"></div></div>
+      <div class="card"><h2>বাংলা Invoice</h2>
+        <div class="field"><label>Invoice নম্বর</label><input id="dtBanglaInvoice" placeholder="INV-..."></div>
+        <button onclick="dtBanglaPrint()">বাংলা সংখ্যায় Invoice Print</button>
+        <p class="muted">Invoice-এর সব সংখ্যা বাংলা অঙ্কে (০১২৩৪৫৬৭৮৯) ছাপা হবে।</p></div>
+    </div>
+  </section>
+
+  <section id="page-reportcenter" class="page">
+    <div class="card"><h2>Report Center — Troyee-এর ৩২৪টি Report</h2>
+      <p class="muted">Group অনুযায়ী সব Report, তারিখ/Branch/Party/Search Filter, মোট যোগফল, A4 Portrait/Landscape ছাপার নকশা, Company Header ও Footerসহ Print, CSV Export।</p>
+      <div class="three">
+        <div class="field"><label>Report খুঁজুন</label><input id="rcSearch" placeholder="যেমন: Balance Sheet, Stock, Sales" oninput="filterReportCatalog()"></div>
+        <div class="field"><label>তারিখ থেকে</label><input id="rcFrom" type="date"></div>
+        <div class="field"><label>তারিখ পর্যন্ত</label><input id="rcTo" type="date"></div>
+        <div class="field"><label>Branch/Shop</label><select id="rcBranch"><option value="0">সব Branch</option></select></div>
+        <div class="field"><label>Party</label><select id="rcParty"><option value="0">সব Party</option></select></div>
+        <div class="field"><label>তথ্য Search</label><input id="rcDataSearch" placeholder="নাম / IMEI / Ledger"></div>
+        <div class="field"><label>ছাপার ধরন</label><select id="rcOrientation">
+          <option value="portrait">A4 Portrait (লম্বা)</option>
+          <option value="landscape">A4 Landscape (চওড়া)</option></select></div>
+        <div class="field"><label>Footer লেখা</label><input id="rcFooter" placeholder="যেমন: Computer Generated Report"></div>
+      </div>
+      <div id="rcCatalog"></div>
+    </div>
+    <div class="card"><h2 id="rcTitle">Report ফলাফল</h2>
+      <div class="row">
+        <button onclick="printReportCenter()">🖨️ Print / PDF</button>
+        <button class="secondary" onclick="exportReportCsv()">CSV Export</button>
+        <button class="secondary" onclick="saveReportTemplate()">Print Template সংরক্ষণ</button>
+      </div>
+      <div id="rcResult"><p class="muted">উপরের তালিকা থেকে একটি Report বেছে নিন।</p></div>
+    </div>
+    <div class="two">
+      <div class="card"><h2>Approval ব্যবস্থা (মালিকের অনুমোদন)</h2>
+        <p class="muted">নির্ধারিত সীমার বেশি ছাড় বা খরচ এবং সব Return-এ মালিকের অনুমোদন লাগবে (মালিক নিজে করলে লাগবে না)।</p>
+        <div class="field"><label>ছাড়ের সীমা (টাকা)</label><input id="apDiscountLimit" type="number" min="0"></div>
+        <div class="field"><label>খরচের সীমা (টাকা)</label><input id="apExpenseLimit" type="number" min="0"></div>
+        <button onclick="saveApprovalLimits()">সীমা সংরক্ষণ (মালিক)</button>
+        <button class="secondary" onclick="loadApprovals()">Approval তালিকা Refresh</button>
+        <div id="apList"></div></div>
+      <div class="card"><h2>নিরাপত্তা — 2FA, Session ও Lock</h2>
+        <div id="secStatus"></div>
+        <button onclick="setup2fa()">2FA Setup করুন</button>
+        <div id="secSecret"></div>
+        <div class="field"><label>Authenticator Code দিয়ে Verify</label><input id="secCode" maxlength="6" inputmode="numeric"></div>
+        <button onclick="verify2fa()">2FA চালু করুন</button>
+        <div class="field" style="margin-top:12px"><label>2FA বন্ধ করতে Password</label><input id="secPassword" type="password"></div>
+        <button class="secondary" onclick="disable2fa()">2FA বন্ধ করুন</button>
+        <p class="muted">Session মেয়াদ ১২ ঘণ্টা। পরপর ৫বার ভুল Password দিলে অ্যাকাউন্ট ১৫ মিনিট Lock থাকবে।</p></div>
+    </div>
+  </section>
+
+  <section id="page-features" class="page">
+    <div class="two">
+      <div class="card"><h2>Mushak / VAT ফরম</h2>
+        <div class="field"><label>ফরম</label><select id="ftMushakForm">
+          <option value="6.1">মূসক-৬.১ ক্রয় হিসাব পুস্তক</option>
+          <option value="6.2">মূসক-৬.২ বিক্রয় হিসাব পুস্তক</option>
+          <option value="6.3">মূসক-৬.৩ কর চালানপত্র</option>
+          <option value="9.1">মূসক-৯.১ মাসিক রিটার্ন</option></select></div>
+        <div class="field"><label>তারিখ থেকে</label><input id="ftMushakFrom" type="date"></div>
+        <div class="field"><label>তারিখ পর্যন্ত</label><input id="ftMushakTo" type="date"></div>
+        <button onclick="runMushak()">ফরম তৈরি করুন</button>
+        <button class="secondary" onclick="window.print()">Print / PDF</button>
+        <div id="ftMushakResult"></div></div>
+      <div class="card"><h2>SMS পাঠানো</h2>
+        <div id="ftSmsStatus"></div>
+        <div class="field"><label>Gateway API URL</label><input id="ftSmsUrl" placeholder="https://sms.provider.com/api"></div>
+        <div class="field"><label>API Key</label><input id="ftSmsKey" type="password"></div>
+        <div class="field"><label>Sender ID</label><input id="ftSmsSender"></div>
+        <button onclick="saveSmsConfig()">Gateway সংরক্ষণ (মালিক)</button>
+        <div class="field" style="margin-top:12px"><label>মোবাইল নম্বর</label><input id="ftSmsMobile" placeholder="01XXXXXXXXX"></div>
+        <div class="field"><label>বার্তা</label><textarea id="ftSmsMessage" rows="3"></textarea></div>
+        <button onclick="sendSms()">SMS পাঠান</button>
+        <button class="secondary" onclick="sendDueReminders()">সব বকেয়াদারকে Reminder</button>
+        <div id="ftSmsLogs"></div></div>
+      <div class="card"><h2>bKash / Nagad Payment</h2>
+        <div class="field"><label>Provider</label><select id="ftGwProvider">
+          <option value="bkash">bKash</option><option value="nagad">Nagad</option></select></div>
+        <div class="field"><label>Party</label><select id="ftGwParty"></select></div>
+        <div class="field"><label>টাকার পরিমাণ</label><input id="ftGwAmount" type="number" min="1"></div>
+        <button onclick="createGatewayRequest()">Payment Request তৈরি</button>
+        <div class="field" style="margin-top:12px"><label>Reference</label><input id="ftGwRef"></div>
+        <div class="field"><label>TrxID</label><input id="ftGwTrx"></div>
+        <button onclick="verifyGateway()">TrxID Verify ও Collection</button>
+        <p class="muted">আসল Payment Link-এর জন্য bKash/Nagad Merchant Account লাগবে।</p>
+        <div id="ftGwList"></div></div>
+      <div class="card"><h2>Exchange বিক্রয় (পুরনো ফোন নেওয়া)</h2>
+        <div class="field"><label>ক্রেতা</label><select id="ftExParty"></select></div>
+        <div class="field"><label>পুরনো ফোনের Model</label><input id="ftExModel"></div>
+        <div class="field"><label>পুরনো IMEI</label><input id="ftExImei" maxlength="15"></div>
+        <div class="field"><label>অবস্থা</label><input id="ftExCondition" placeholder="ভালো / Display দাগ / Battery দুর্বল"></div>
+        <div class="field"><label>Exchange মূল্য (টাকা)</label><input id="ftExValue" type="number" min="1"></div>
+        <button onclick="createExchange()">Exchange সংরক্ষণ (Used Stock-এ যাবে)</button>
+        <div id="ftExList"></div></div>
+      <div class="card"><h2>Warranty Claim (Supplier-এর কাছে)</h2>
+        <div class="field"><label>IMEI</label><input id="ftWcImei" maxlength="15"></div>
+        <div class="field"><label>ক্রেতা</label><select id="ftWcParty"></select></div>
+        <div class="field"><label>Supplier</label><select id="ftWcSupplier"></select></div>
+        <div class="field"><label>সমস্যা</label><input id="ftWcProblem"></div>
+        <button onclick="createWarrantyClaim()">Claim পাঠান</button>
+        <div id="ftWcList"></div></div>
+      <div class="card"><h2>বাংলা কথায় টাকা ও Theme</h2>
+        <div class="field"><label>টাকার পরিমাণ</label><input id="ftWordsAmount" type="number" value="123456"></div>
+        <button onclick="showBanglaWords()">বাংলা কথায় দেখুন</button>
+        <p id="ftWordsResult" style="font-size:18px;font-weight:700"></p>
+        <button class="secondary" onclick="toggleTheme()">🌙 Dark / ☀️ Light Theme</button>
+        <button class="secondary" id="installAppBtn" onclick="installApp()" style="display:none">📱 App Install করুন</button></div>
+      <div class="card"><h2>Financial Year Close</h2>
+        <div id="ftFyStatus"></div>
+        <div class="field"><label>বছরের নাম</label><input id="ftFyName" placeholder="FY 2025-26"></div>
+        <div class="field"><label>শেষ তারিখ</label><input id="ftFyEnd" type="date"></div>
+        <button class="danger" onclick="closeFinancialYear()">বছর বন্ধ করুন (মালিক)</button>
+        <p class="muted">বন্ধ করলে ওই তারিখ পর্যন্ত Data Lock হবে, নতুন বছর শুরু হবে। আগে Backup নিন।</p></div>
+      <div class="card"><h2>Backup ও Restore</h2>
+        <button onclick="downloadBackup()">⬇️ এখনই Backup ডাউনলোড</button>
+        <div class="field" style="margin-top:12px"><label>Backup ফাইল থেকে Restore (মালিক)</label>
+          <input id="ftRestoreFile" type="file" accept=".db"></div>
+        <button class="danger" onclick="restoreBackup()">Restore করুন</button>
+        <p class="muted">Restore-এর আগে বর্তমান ডেটার Safety Backup অটোমেটিক রাখা হবে।</p></div>
+    </div>
+  </section>
+
+  <section id="page-sync" class="page"><div class="card"><h2>Offline Sync</h2>
+    <p class="muted">ইন্টারনেট না থাকলে Purchase, Sales, Collection, Payment ও Daily Ledger এন্ট্রি এই ডিভাইসে জমা থাকবে। সংযোগ ফিরলে Sync করুন। একই এন্ট্রি দুইবার পাঠালেও Server UUID দেখে দ্বিতীয়বার নেবে না।</p>
+    <div id="queueView"></div><div class="row"><button onclick="syncQueue()">এখন Sync করুন</button>
+    <button class="danger" onclick="clearQueue()">Queue মুছুন</button></div>
+  </div></section>
+</main>
+</div>
+<div class="scan-modal" id="scanModal"><div class="scan-box">
+  <h2 style="margin-top:0">IMEI / Barcode Scan</h2>
+  <video id="scanVideo" playsinline muted></video>
+  <p class="muted" id="scanStatus">ক্যামেরা চালু হচ্ছে… বাক্সের Barcode-এর দিকে ধরুন।</p>
+  <div class="row"><button class="danger" onclick="stopScan()">বন্ধ করুন</button></div>
+</div></div>
+<div id="shortcutHelp" onclick="if(event.target===this)toggleShortcuts()"><div class="box">
+<h2>Keyboard Shortcut</h2>
+<p><kbd>F1</kbd> Shortcut তালিকা &nbsp; <kbd>F2</kbd> Sales/POS &nbsp; <kbd>F3</kbd> Purchase &nbsp; <kbd>F4</kbd> Collection ও খরচ</p>
+<p><kbd>F5</kbd> Stock ও IMEI &nbsp; <kbd>F6</kbd> Reports &nbsp; <kbd>F7</kbd> Daily Ledger &nbsp; <kbd>F8</kbd> Advanced</p>
+<p><kbd>F9</kbd> Dashboard &nbsp; <kbd>F10</kbd> বিস্তারিত Feature &nbsp; <kbd>Ctrl</kbd>+<kbd>S</kbd> বর্তমান পেজ সংরক্ষণ &nbsp; <kbd>Enter</kbd> পরের ঘরে যাওয়া</p>
+<p><kbd>Esc</kbd> তালিকা বন্ধ &nbsp; <kbd>Alt</kbd>+<kbd>1–9</kbd> মেনুর পেজ বদলানো</p>
+<p class="muted">ঘরে ঢুকলে লেখা নিজে নিজে Select হবে।</p>
+<button onclick="toggleShortcuts()">বন্ধ করুন</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+let token=localStorage.getItem('erp_token')||'', boot=null, currentRows=[];
+const $=id=>document.getElementById(id);
+const money=n=>'৳ '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const pages=[['dashboard','Dashboard'],['master','Master Data'],['purchase','Purchase'],['sale','Sales / POS'],['stock','Stock ও IMEI'],['money','Collection ও খরচ'],['ledger','Daily Ledger'],['reports','Reports'],['more','আরও সুবিধা'],['accounts','Accounts ও Payroll'],['advanced','Advanced সুবিধা'],['detail','বিস্তারিত Feature'],['reportcenter','Report Center (324)'],['features','আরও Feature'],['sync','Offline Sync']];
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4200)}
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(opts.headers||{})}});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.detail||'কাজটি করা যায়নি');
+  return data;
+}
+function queue(){return JSON.parse(localStorage.getItem('erp_queue')||'[]')}
+function setQueue(q){localStorage.setItem('erp_queue',JSON.stringify(q));renderQueue()}
+function renderQueue(){$('queueBadge').textContent='Offline Queue: '+queue().length;
+  $('queueView').innerHTML=queue().length?table(queue().map(x=>({ধরন:x.type,UUID:x.uuid,সময়:x.created_at}))):'<p class="muted">Queue খালি।</p>'}
+function net(){ $('netBadge').textContent=navigator.onLine?'Online':'Offline'; }
+addEventListener('online',()=>{net();syncQueue()});addEventListener('offline',net);
+async function submitOp(type,path,payload){
+  payload.uuid=payload.uuid||crypto.randomUUID();
+  try{const r=await api(path,{method:'POST',body:JSON.stringify(payload)});toast('সংরক্ষিত হয়েছে');await refresh();return r}
+  catch(e){
+    if(e instanceof TypeError||!navigator.onLine){
+      const q=queue();q.push({uuid:payload.uuid,type,payload,created_at:new Date().toISOString()});setQueue(q);
+      toast('Offline থাকায় এন্ট্রি এই ডিভাইসে জমা হয়েছে');return{offline:true};
+    }
+    toast(e.message);throw e;
+  }
+}
+async function syncQueue(){
+  const q=queue();if(!q.length){renderQueue();return}
+  try{
+    const r=await api('/api/sync',{method:'POST',body:JSON.stringify({operations:q})});
+    const conflicts=r.results.filter(x=>x.status==='conflict');
+    setQueue(q.filter(x=>conflicts.some(c=>c.uuid===x.uuid)));
+    toast(conflicts.length?('Sync হয়েছে, তবে '+conflicts.length+'টি Conflict আছে: '+conflicts[0].message):'সব Offline এন্ট্রি Sync হয়েছে');
+    await refresh();
+  }catch(e){toast('Sync করা যায়নি: '+e.message)}
+}
+function clearQueue(){if(confirm('Offline Queue মুছে ফেলবেন?'))setQueue([])}
+async function login(){
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:$('username').value,password:$('password').value,totp_code:$('totpCode').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Login হয়নি');
+    token=d.token;localStorage.setItem('erp_token',token);localStorage.setItem('erp_user',JSON.stringify(d.user));start();
+  }catch(e){toast(e.message)}
+}
+function logout(){localStorage.removeItem('erp_token');location.reload()}
+function showPage(id,title){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+id).classList.add('active');
+  $('pageTitle').textContent=title;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  if(id==='stock')loadReport('stock','stockReport');
+  if(id==='ledger')loadLedger();
+  if(id==='reports')loadReport('sales','reportView');
+  if(id==='more'){loadNotifications();loadProducts();loadCheques();loadJobs();}
+  if(id==='accounts'){trialBalance();loadEmployees();}
+  if(id==='advanced')loadAdvanced();
+  if(id==='detail')loadDetail();
+  if(id==='reportcenter')loadReportCenter();
+  if(id==='features')loadFeatures();
+  focusFirst(id);
+  if(window.innerWidth<=1024)closeSidebar();
+}
+function options(el,items,label,extra=''){el.innerHTML=extra+items.map(x=>`<option value="${x.id}">${label(x)}</option>`).join('')}
+async function refresh(){
+  boot=await api('/api/bootstrap');
+  const branchLabel=x=>x.name, accountLabel=x=>x.name+' ('+x.type+')';
+  ['purBranch','saleBranch','transferBranch','returnBranch','colBranch','payBranch','contraBranch','ledBranch'].forEach(id=>options($(id),boot.branches,branchLabel));
+  ['purAccount','saleAccount','colAccount','payAccount','contraFrom','contraTo'].forEach(id=>options($(id),boot.accounts,accountLabel));
+  options($('purSupplier'),boot.parties.filter(x=>x.type==='supplier'),x=>x.name);
+  options($('saleParty'),boot.parties.filter(x=>x.type!=='supplier'),x=>x.name+' ('+x.type+')');
+  options($('colParty'),boot.parties.filter(x=>x.type!=='supplier'),x=>x.name);
+  options($('payParty'),boot.parties.filter(x=>x.type==='supplier'),x=>x.name,'<option value="">— নেই —</option>');
+  options($('purVariant'),boot.variants,x=>`${x.brand_name} ${x.model_name} ${x.color||''} ${x.ram||''}/${x.rom||''} — ${money(x.purchase_price)}`);
+  $('purVariant').onchange=()=>{const v=boot.variants.find(x=>x.id==$('purVariant').value);if(v)$('purCost').value=v.purchase_price};
+  $('purVariant').dispatchEvent(new Event('change'));
+  options($('ledgerParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('chqParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('advVariant'),boot.variants,x=>`${x.brand_name} ${x.model_name} ${x.color||''} ${x.ram||''}/${x.rom||''}`);
+  options($('advOrderParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('advClaimSupplier'),boot.parties.filter(x=>x.type==='supplier'),x=>x.name);
+  options($('advEmiParty'),boot.parties.filter(x=>x.type!=='supplier'),x=>x.name);
+  options($('advBranch'),boot.branches,branchLabel);
+  options($('advReconAccount'),boot.accounts,accountLabel);
+  options($('dtBillParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('pvParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('pvAccount'),boot.accounts,x=>x.name);
+  options($('ftGwParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('ftExParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('ftWcParty'),boot.parties,x=>x.name+' ('+x.type+')');
+  options($('ftWcSupplier'),boot.parties.filter(x=>x.type==='supplier'),x=>x.name);
+  options($('rcBranch'),boot.branches,branchLabel,'<option value="0">সব Branch</option>');
+  options($('rcParty'),boot.parties,x=>x.name+' ('+x.type+')','<option value="0">সব Party</option>');
+  options($('dtRevalVariant'),boot.variants,x=>`${x.brand_name} ${x.model_name} ${x.color||''} ${x.ram||''}/${x.rom||''}`);
+  renderMasterLists();await loadDashboard();loadProducts();
+}
+async function loadDashboard(){
+  const d=await api('/api/dashboard');$('todayLine').textContent='তারিখ: '+d.today;
+  const cards=[['আজকের বিক্রয়',money(d.today_sales)],['আজকের আদায়',money(d.today_collection)],['আজকের খরচ',money(d.today_expense)],
+  ['স্টকে ফোন',d.stock_qty+'টি'],['স্টকের মূল্য',money(d.stock_value)],['Dealer/Customer বকেয়া',money(d.dealer_due)],['Supplier বকেয়া',money(d.supplier_due)]];
+  $('dashCards').innerHTML=cards.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="stat">${x[1]}</div></div>`).join('');
+  $('brandStock').innerHTML=table(d.brand_stock.map(x=>({Brand:x.brand,Qty:x.qty,Value:money(x.value)})));
+  $('accountBalances').innerHTML=table(d.accounts.map(x=>({Account:x.name,Type:x.type,Balance:money(x.balance)})));
+  $('recentSales').innerHTML=table(d.recent_sales.map(x=>({Invoice:x.invoice_no,তারিখ:x.date,Party:x.party_name,Total:money(x.total),Due:money(x.due)})));
+}
+function table(rows){
+  if(!rows||!rows.length)return '<p class="muted">কোনো তথ্য নেই।</p>';
+  const cols=Object.keys(rows[0]);
+  return `<div class="table-wrap"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]??''}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
+}
+const masterDefs={
+ branches:{label:'Branch / Shop',fields:[['name','নাম'],['type','ধরন (shop/godown)'],['address','ঠিকানা'],['phone','মোবাইল']]},
+ brands:{label:'Brand',fields:[['name','Brand-এর নাম']]},
+ models:{label:'Model',fields:[['brand_id','Brand ID'],['name','Model-এর নাম'],['warranty_months','Warranty (মাস)']]},
+ variants:{label:'Variant',fields:[['model_id','Model ID'],['color','Color'],['ram','RAM'],['rom','ROM'],['purchase_price','ক্রয়মূল্য'],['dealer_price','Dealer মূল্য'],['retail_price','Retail মূল্য']]},
+ parties:{label:'Supplier / Dealer / Customer',fields:[['type','ধরন (supplier/dealer/customer)'],['name','নাম'],['mobile','মোবাইল'],['address','ঠিকানা'],['area','এলাকা'],['credit_limit','Credit Limit']]},
+ accounts:{label:'Cash / Bank / Mobile Banking',fields:[['branch_id','Branch ID'],['type','ধরন (cash/bank/mobile_banking)'],['name','হিসাবের নাম'],['account_no','Account নম্বর'],['opening_balance','শুরুর জের']]}
+};
+function masterFields(){
+  const def=masterDefs[$('masterKind').value];
+  $('masterForm').innerHTML=def.fields.map(f=>`<div class="field"><label>${f[1]}</label><input id="mf_${f[0]}"></div>`).join('');
+}
+async function saveMaster(){
+  const kind=$('masterKind').value,data={};
+  masterDefs[kind].fields.forEach(f=>{let v=$('mf_'+f[0]).value;if(/_id|price|limit|balance|months/.test(f[0]))v=Number(v||0);data[f[0]]=v});
+  if(!data.name){markInvalid($('mf_name'),'নাম দিতে হবে');toast('নাম দিতে হবে');return}
+  if(data.mobile&&!validMobile(data.mobile)){markInvalid($('mf_mobile'),'মোবাইল নম্বর 01 দিয়ে শুরু 11 সংখ্যার হতে হবে');toast('মোবাইল নম্বর সঠিক নয়');return}
+  try{await api('/api/master/'+kind,{method:'POST',body:JSON.stringify(data)});toast('Master তথ্য সংরক্ষিত হয়েছে');await refresh()}catch(e){toast(e.message)}
+}
+function renderMasterLists(){
+  if(!boot)return;
+  $('masterLists').innerHTML=
+   '<h3>Branch</h3>'+table(boot.branches.map(x=>({ID:x.id,নাম:x.name,ধরন:x.type})))+
+   '<h3>Brand / Model / Variant</h3>'+table(boot.variants.map(x=>({ID:x.id,Brand:x.brand_name,Model:x.model_name,Variant:`${x.color} ${x.ram}/${x.rom}`,Dealer:money(x.dealer_price),Retail:money(x.retail_price)})))+
+   '<h3>Party</h3>'+table(boot.parties.map(x=>({ID:x.id,ধরন:x.type,নাম:x.name,মোবাইল:x.mobile,Limit:money(x.credit_limit)})))+
+   '<h3>Account</h3>'+table(boot.accounts.map(x=>({ID:x.id,ধরন:x.type,নাম:x.name})));
+}
+async function savePurchase(){
+  const cost=Number($('purCost').value||0);
+  if(cost<=0){markInvalid($('purCost'),'ক্রয়মূল্য দিতে হবে');toast('ক্রয়মূল্য সঠিক নয়');return}
+  if(!validateImeiLines($('purImeis'),false))return;
+  const items=$('purImeis').value.split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{
+    const p=line.split(',').map(x=>x.trim());return{variant_id:Number($('purVariant').value),imei1:p[0],imei2:p[1]||'',cost_price:cost}});
+  await submitOp('purchase','/api/purchase',{supplier_id:Number($('purSupplier').value),branch_id:Number($('purBranch').value),
+    date:$('purDate').value,items,paid:Number($('purPaid').value||0),account_id:Number($('purAccount').value)});
+}
+async function saveSale(){
+  if(!validateImeiLines($('saleItems'),true))return;
+  const items=$('saleItems').value.split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{
+    const p=line.split(',').map(x=>x.trim());return{imei1:p[0],sale_price:Number(p[1]||0)}});
+  const r=await submitOp('sale','/api/sale',{party_id:Number($('saleParty').value),branch_id:Number($('saleBranch').value),
+    date:$('saleDate').value,sr_name:$('saleSr').value,items,discount:Number($('saleDiscount').value||0),
+    paid:Number($('salePaid').value||0),account_id:Number($('saleAccount').value)});
+  if(r&&r.invoice_no)$('saleResult').innerHTML=`<div class="card"><h2>Invoice: ${r.invoice_no}</h2><p>মোট: ${money(r.total)} &nbsp; বকেয়া: ${money(r.due)}</p><button class="secondary" onclick="printInvoice('${r.invoice_no}','80')">80mm Thermal Print</button>
+      <button class="secondary" onclick="printInvoice('${r.invoice_no}','58')">58mm Thermal Print</button>
+      <button class="secondary" onclick="printInvoice('${r.invoice_no}','a4')">A4 Invoice Print</button></div>`;
+}
+async function saveTransfer(){
+  try{await api('/api/transfer',{method:'POST',body:JSON.stringify({imei1:$('transferImei').value,to_branch_id:Number($('transferBranch').value),date:today()})});
+  toast('Transfer হয়েছে');await refresh();loadReport('imei','stockReport')}catch(e){toast(e.message)}
+}
+async function saveReturn(){
+  try{await api('/api/return',{method:'POST',body:JSON.stringify({imei1:$('returnImei').value,type:$('returnType').value,branch_id:Number($('returnBranch').value),date:today()})});
+  toast('Return সংরক্ষিত হয়েছে');await refresh();loadReport('imei','stockReport')}catch(e){toast(e.message)}
+}
+async function saveCollection(){
+  await submitOp('collection','/api/collection',{party_id:Number($('colParty').value),branch_id:Number($('colBranch').value),
+   date:$('colDate').value,amount:Number($('colAmount').value||0),account_id:Number($('colAccount').value),reference:$('colRef').value});
+}
+async function savePayment(){
+  await submitOp('payment','/api/payment',{kind:$('payKind').value,party_id:$('payParty').value?Number($('payParty').value):null,
+   branch_id:Number($('payBranch').value),date:$('payDate').value,head:$('payHead').value,
+   amount:Number($('payAmount').value||0),account_id:Number($('payAccount').value)});
+}
+async function saveContra(){
+  try{await api('/api/contra',{method:'POST',body:JSON.stringify({branch_id:Number($('contraBranch').value),
+   from_account_id:Number($('contraFrom').value),to_account_id:Number($('contraTo').value),amount:Number($('contraAmount').value||0),date:today()})});
+   toast('Contra সংরক্ষিত হয়েছে');await refresh()}catch(e){toast(e.message)}
+}
+async function saveIja(){
+  try{await api('/api/daily-ledger/opening',{method:'POST',body:JSON.stringify({branch_id:Number($('ledBranch').value),date:$('ledDate').value,opening_ija:Number($('ledIja').value||0)})});
+  toast('ইজা সংরক্ষিত হয়েছে');loadLedger()}catch(e){toast(e.message)}
+}
+async function saveLedgerLine(){
+  await submitOp('daily_line','/api/daily-ledger/line',{branch_id:Number($('ledBranch').value),date:$('ledDate').value,
+   type:$('ledType').value,name:$('ledName').value,amount:Number($('ledAmount').value||0)});
+  $('ledName').value='';$('ledAmount').value='';loadLedger();
+}
+async function loadLedger(){
+  if(!boot)return;
+  try{const d=await api(`/api/daily-ledger?branch_id=${$('ledBranch').value}&date_=${$('ledDate').value}`);
+    $('ledIja').value=d.opening_ija;
+    const dep=d.lines.filter(x=>x.type==='deposit'),exp=d.lines.filter(x=>x.type==='expense');
+    $('ledgerView').innerHTML=`<h3>${d.date} — ইজা ${money(d.opening_ija)}</h3><div class="two">
+      <div><h3>জমা</h3>${table(dep.map(x=>({নাম:x.name,পরিমাণ:money(x.amount)})))}<p><b>মোট জমা: ${money(d.total_deposit)}</b></p></div>
+      <div><h3>খরচ</h3>${table(exp.map(x=>({নাম:x.name,পরিমাণ:money(x.amount)})))}<p><b>মোট খরচ: ${money(d.total_expense)}</b></p></div></div>
+      <h2>অবশিষ্ট: ${money(d.closing)}</h2>`;
+  }catch(e){toast(e.message)}
+}
+async function loadReport(name,target){
+  try{const d=await api('/api/reports/'+name);currentRows=d.rows;$(target).innerHTML=table(d.rows)}catch(e){toast(e.message)}
+}
+async function globalSearch(){
+  try{const d=await api('/api/search?q='+encodeURIComponent($('searchBox').value));
+    $('reportView').innerHTML='<h3>IMEI</h3>'+table(d.imei)+'<h3>Party</h3>'+table(d.parties)+
+    '<h3>Sales</h3>'+table(d.sales)+'<h3>Purchase</h3>'+table(d.purchases);
+  }catch(e){toast(e.message)}
+}
+function exportCsv(){
+  if(!currentRows.length){toast('আগে একটি Report খুলুন');return}
+  const cols=Object.keys(currentRows[0]);
+  const csv=[cols.join(','),...currentRows.map(r=>cols.map(c=>'"'+String(r[c]??'').replaceAll('"','""')+'"').join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='erp-report.csv';a.click();
+}
+
+async function loadNotifications(){
+  try{const d=await api('/api/notifications');
+    $('notifView').innerHTML=d.items.length?table(d.items.map(x=>({ধরন:x.type,বার্তা:x.message}))):'<p class="muted">কোনো সতর্কতা নেই।</p>';
+  }catch(e){toast(e.message)}
+}
+async function imeiHistory(){
+  try{const d=await api('/api/imei-history/'+encodeURIComponent($('histImei').value.trim()));
+    $('histView').innerHTML=`<p><b>${d.unit.brand} ${d.unit.model}</b> ${d.unit.color} ${d.unit.ram}/${d.unit.rom}<br>
+    অবস্থা: ${d.unit.status} • Branch: ${d.unit.branch}<br>ক্রয়মূল্য: ${money(d.unit.cost_price)} • বিক্রয়মূল্য: ${money(d.unit.sale_price)}<br>
+    Warranty শেষ: ${d.unit.warranty_end||'—'} <span class="badge">${d.in_warranty?'Warranty আছে':'Warranty নেই/শেষ'}</span></p>`+
+    table(d.movements.map(x=>({তারিখ:x.date,ধরন:x.type,বিবরণ:x.narration||''})));
+  }catch(e){toast(e.message)}
+}
+async function partyLedger(){
+  try{const d=await api('/api/party-ledger/'+$('ledgerParty').value);
+    $('partyLedgerView').innerHTML=`<h3>${d.party.name} (${d.party.type})</h3><p>শুরুর জের: ${money(d.opening_balance)}</p>`+
+    table(d.entries.map(x=>({তারিখ:x.date,ধরন:x.type,Reference:x.ref,Debit:money(x.debit),Credit:money(x.credit),Balance:money(x.balance)})))+
+    `<p><b>শেষ জের: ${money(d.closing_balance)}</b></p>`;
+  }catch(e){toast(e.message)}
+}
+async function ageingReport(){
+  try{const d=await api('/api/reports-extra/ageing');currentRows=d.rows;
+    $('partyLedgerView').innerHTML='<h3>Due Ageing</h3>'+table(d.rows.map(r=>({Party:r.party,'০-৩০ দিন':money(r['০-৩০ দিন']),'৩১-৬০ দিন':money(r['৩১-৬০ দিন']),'৬১-৯০ দিন':money(r['৬১-৯০ দিন']),'৯০+ দিন':money(r['৯০+ দিন']),মোট:money(r['মোট'])})));
+  }catch(e){toast(e.message)}
+}
+async function loadProducts(){
+  try{const d=await api('/api/products');
+    options($('prodSelect'),d,x=>`${x.name} — স্টক ${x.stock_qty}`);
+    $('prodView').innerHTML=table(d.map(x=>({পণ্য:x.name,স্টক:x.stock_qty,ক্রয়:money(x.purchase_price),বিক্রয়:money(x.sale_price)})));
+  }catch(e){}
+}
+async function saveProduct(){
+  try{await api('/api/products',{method:'POST',body:JSON.stringify({name:$('prodName').value,
+    purchase_price:Number($('prodBuy').value||0),sale_price:Number($('prodSell').value||0),stock_qty:Number($('prodStock').value||0)})});
+    toast('পণ্য যোগ হয়েছে');loadProducts()}catch(e){toast(e.message)}
+}
+async function productTxn(){
+  try{const r=await api('/api/product-transaction',{method:'POST',body:JSON.stringify({product_id:Number($('prodSelect').value),
+    type:$('prodType').value,qty:Number($('prodQty').value||0),rate:Number($('prodRate').value||0),
+    paid:Number($('prodPaid').value||0),branch_id:1,account_id:1,date:today()})});
+    toast('সংরক্ষিত হয়েছে। মোট '+money(r.total));loadProducts();loadDashboard()}catch(e){toast(e.message)}
+}
+async function saveCheque(){
+  try{await api('/api/cheques',{method:'POST',body:JSON.stringify({party_id:Number($('chqParty').value),type:$('chqType').value,
+    bank:$('chqBank').value,cheque_no:$('chqNo').value,cheque_date:$('chqDate').value,amount:Number($('chqAmount').value||0)})});
+    toast('চেক সংরক্ষিত হয়েছে');loadCheques()}catch(e){toast(e.message)}
+}
+async function loadCheques(){
+  try{const d=await api('/api/cheques');currentRows=d;
+    $('chqView').innerHTML=table(d.map(x=>({Party:x.party_name,ধরন:x.type,Bank:x.bank,Cheque:x.cheque_no,মেয়াদ:x.cheque_date,পরিমাণ:money(x.amount),অবস্থা:x.status,
+      কাজ:`<button class="secondary" onclick="chequeStatus(${x.id},'honoured')">Honoured</button> <button class="secondary" onclick="chequeStatus(${x.id},'bounced')">Bounced</button> <button class="secondary" onclick="chequeStatus(${x.id},'returned')">Returned</button>`})));
+  }catch(e){toast(e.message)}
+}
+async function chequeStatus(id,status){
+  try{await api(`/api/cheques/${id}/status`,{method:'POST',body:JSON.stringify({status,date:today()})});
+    toast('চেকের অবস্থা বদলানো হয়েছে');loadCheques()}catch(e){toast(e.message)}
+}
+async function saveJob(){
+  try{const r=await api('/api/service-jobs',{method:'POST',body:JSON.stringify({imei1:$('jobImei').value,
+    customer_name:$('jobCustomer').value,mobile:$('jobMobile').value,problem:$('jobProblem').value,
+    service_centre:$('jobCentre').value,charge:Number($('jobCharge').value||0)})});
+    toast('Service Job তৈরি হয়েছে: '+r.job_no);loadJobs()}catch(e){toast(e.message)}
+}
+async function loadJobs(){
+  try{const d=await api('/api/service-jobs');
+    $('jobView').innerHTML=table(d.map(x=>({Job:x.job_no,IMEI:x.imei1,ক্রেতা:x.customer_name,সমস্যা:x.problem,অবস্থা:x.status,Charge:money(x.charge),
+      কাজ:`<button class="secondary" onclick="jobStatus(${x.id},'sent_to_centre')">Centre-এ পাঠানো</button> <button class="secondary" onclick="jobStatus(${x.id},'delivered')">Delivered</button>`})));
+  }catch(e){toast(e.message)}
+}
+async function jobStatus(id,status){
+  try{await api(`/api/service-jobs/${id}/status`,{method:'POST',body:JSON.stringify({status,delivery_date:status==='delivered'?today():null})});
+    toast('Job-এর অবস্থা বদলানো হয়েছে');loadJobs()}catch(e){toast(e.message)}
+}
+async function saveTarget(){
+  try{await api('/api/targets',{method:'POST',body:JSON.stringify({sr_name:$('tgtSr').value,month:$('tgtMonth').value,
+    sales_target:Number($('tgtSales').value||0),collection_target:Number($('tgtCol').value||0),
+    commission_percent:Number($('tgtComm').value||0)})});
+    toast('Target সংরক্ষিত হয়েছে');targetReport()}catch(e){toast(e.message)}
+}
+async function targetReport(){
+  try{const d=await api('/api/targets/report?month='+encodeURIComponent($('tgtMonth').value||today().slice(0,7)));
+    $('tgtView').innerHTML=table(d.rows.map(x=>({SR:x.sr_name,মাস:x.month,Target:money(x.sales_target),
+      প্রকৃত_বিক্রয়:money(x.actual_sales),'Achievement %':x.achievement_percent,Commission:money(x.commission)})));
+  }catch(e){toast(e.message)}
+}
+async function saveUser(){
+  try{await api('/api/users',{method:'POST',body:JSON.stringify({username:$('newUsername').value,
+    name:$('newUserName').value,role:$('newUserRole').value,password:$('newUserPass').value})});
+    toast('নতুন User তৈরি হয়েছে')}catch(e){toast(e.message)}
+}
+async function saveSettings(){
+  try{await api('/api/settings',{method:'POST',body:JSON.stringify({company_name:$('setCompany').value,company_address:$('setAddress').value})});
+    toast('Settings সংরক্ষিত হয়েছে')}catch(e){toast(e.message)}
+}
+async function changePassword(){
+  try{await api('/api/change-password',{method:'POST',body:JSON.stringify({old_password:$('oldPass').value,new_password:$('newPass').value})});
+    toast('Password বদলানো হয়েছে')}catch(e){toast(e.message)}
+}
+async function importCsv(){
+  try{const r=await api('/api/import/'+$('impKind').value,{method:'POST',body:JSON.stringify({csv:$('impCsv').value})});
+    $('impView').innerHTML=`<p>যোগ হয়েছে: <b>${r.added}</b>টি</p>`+(r.errors.length?table(r.errors.map(x=>({ভুল:x}))):'');
+    await refresh()}catch(e){toast(e.message)}
+}
+async function downloadBackup(){
+  try{const r=await fetch('/api/backup',{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok)throw new Error('Backup নেওয়া যায়নি');
+    const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());
+    a.download='erp-backup-'+today()+'.db';a.click();toast('Backup Download হয়েছে');
+  }catch(e){toast(e.message)}
+}
+
+
+async function trialBalance(){
+  try{const d=await api('/api/accounts/trial-balance');currentRows=d.rows;
+    $('acctView').innerHTML='<h2>Trial Balance</h2>'+table(d.rows.map(x=>({Code:x.code,Ledger:x.name,ধরন:x.type,Debit:money(x.debit_balance),Credit:money(x.credit_balance)})))+
+    `<p><b>মোট Debit: ${money(d.total_debit)} &nbsp; মোট Credit: ${money(d.total_credit)}</b> ${d.total_debit===d.total_credit?'✅ মিলেছে':'⚠️ মেলেনি'}</p>`;
+  }catch(e){toast(e.message)}
+}
+async function profitLoss(){
+  try{const d=await api('/api/accounts/profit-loss');
+    $('acctView').innerHTML='<h2>Profit & Loss</h2><div class="two"><div><h3>আয়</h3>'+
+    table(d.income.map(x=>({Code:x.code,খাত:x.name,পরিমাণ:money(x.amount)})))+`<p><b>মোট আয়: ${money(d.total_income)}</b></p></div>
+    <div><h3>ব্যয়</h3>`+table(d.expense.map(x=>({Code:x.code,খাত:x.name,পরিমাণ:money(x.amount)})))+
+    `<p><b>মোট ব্যয়: ${money(d.total_expense)}</b></p></div></div>
+    <h2>${d.net_profit>=0?'নিট লাভ':'নিট ক্ষতি'}: ${money(Math.abs(d.net_profit))}</h2>`;
+  }catch(e){toast(e.message)}
+}
+async function balanceSheet(){
+  try{const d=await api('/api/accounts/balance-sheet');
+    $('acctView').innerHTML='<h2>Balance Sheet</h2><div class="two"><div><h3>সম্পদ (Assets)</h3>'+
+    table(d.assets.map(x=>({Code:x.code,খাত:x.name,পরিমাণ:money(x.amount)})))+`<p><b>মোট সম্পদ: ${money(d.total_assets)}</b></p></div>
+    <div><h3>দায় ও মূলধন</h3>`+table([...d.liabilities,...d.equity].map(x=>({Code:x.code,খাত:x.name,পরিমাণ:money(x.amount)})))+
+    `<p>চলতি লাভ: ${money(d.current_profit)}<br><b>মোট দায়+মূলধন+লাভ: ${money(d.total_liabilities_equity_profit)}</b></p></div></div>
+    <p>${d.balanced?'✅ Balance Sheet মিলেছে':'⚠️ Balance Sheet মেলেনি — শুরুর জের যাচাই করুন'}</p>`;
+  }catch(e){toast(e.message)}
+}
+async function chartList(){
+  try{const d=await api('/api/accounts/chart');currentRows=d;
+    $('acctView').innerHTML='<h2>Chart of Accounts</h2>'+table(d.map(x=>({ID:x.id,Code:x.code,Ledger:x.name,ধরন:x.type,শুরুর_জের:money(x.opening_balance)})));
+  }catch(e){toast(e.message)}
+}
+async function journalList(){
+  try{const d=await api('/api/accounts/journals');
+    $('acctView').innerHTML='<h2>Journal Vouchers</h2>'+table(d.map(x=>({Voucher:x.voucher_no,তারিখ:x.date,ধরন:x.type,বিবরণ:x.narration,পরিমাণ:money(x.total)})));
+  }catch(e){toast(e.message)}
+}
+async function backfill(){
+  try{const r=await api('/api/accounts/backfill',{method:'POST',body:'{}'});
+    toast('Journal তৈরি হয়েছে: '+r.journals_created+'টি');trialBalance()}catch(e){toast(e.message)}
+}
+async function saveJournal(){
+  const lines=$('jvLines').value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{
+    const p=line.split(',').map(x=>x.trim());
+    return{ledger_id:Number(p[0]),debit:Number(p[1]||0),credit:Number(p[2]||0)}});
+  try{await api('/api/accounts/journal',{method:'POST',body:JSON.stringify({date:$('jvDate').value,
+    narration:$('jvNarration').value,lines})});
+    toast('Journal সংরক্ষিত হয়েছে');journalList()}catch(e){toast(e.message)}
+}
+async function saveLedger(){
+  try{await api('/api/accounts/ledgers',{method:'POST',body:JSON.stringify({code:$('ledCode').value,
+    name:$('ledName2').value,type:$('ledType2').value,opening_balance:Number($('ledOpening').value||0)})});
+    toast('Ledger যোগ হয়েছে');chartList()}catch(e){toast(e.message)}
+}
+async function ledgerReport(){
+  try{const d=await api('/api/accounts/ledger/'+$('ledReportId').value);
+    $('acctView').innerHTML=`<h2>${d.ledger.code} — ${d.ledger.name}</h2>`+
+    table(d.entries.map(x=>({তারিখ:x.date,Voucher:x.voucher_no,বিবরণ:x.narration,Debit:money(x.debit),Credit:money(x.credit),Balance:money(x.balance)})))+
+    `<p><b>শেষ জের: ${money(d.closing_balance)}</b></p>`;
+  }catch(e){toast(e.message)}
+}
+async function loadEmployees(){
+  try{const d=await api('/api/employees');
+    options($('attEmployee'),d,x=>x.name+' ('+(x.designation||'')+')');
+    $('empView').innerHTML=table(d.map(x=>({ID:x.id,নাম:x.name,পদবি:x.designation,মূল_বেতন:money(x.basic_salary),ভাতা:money(x.allowance)})));
+  }catch(e){}
+}
+async function saveEmployee(){
+  try{await api('/api/employees',{method:'POST',body:JSON.stringify({name:$('empName').value,
+    designation:$('empDesignation').value,mobile:$('empMobile').value,
+    basic_salary:Number($('empBasic').value||0),allowance:Number($('empAllowance').value||0)})});
+    toast('Employee যোগ হয়েছে');loadEmployees()}catch(e){toast(e.message)}
+}
+async function saveAttendance(){
+  try{await api('/api/attendance',{method:'POST',body:JSON.stringify({employee_id:Number($('attEmployee').value),
+    month:$('payMonth').value,present_days:Number($('attPresent').value||0),
+    absent_days:Number($('attAbsent').value||0),leave_days:Number($('attLeave').value||0)})});
+    toast('Attendance সংরক্ষিত হয়েছে')}catch(e){toast(e.message)}
+}
+async function generatePayroll(){
+  try{const r=await api('/api/payroll/generate',{method:'POST',body:JSON.stringify({month:$('payMonth').value})});
+    toast('Payroll তৈরি হয়েছে: '+r.rows.length+' জন');loadPayroll()}catch(e){toast(e.message)}
+}
+async function loadPayroll(){
+  try{const d=await api('/api/payroll?month='+encodeURIComponent($('payMonth').value||today().slice(0,7)));
+    $('payView').innerHTML=table(d.rows.map(x=>({কর্মচারী:x.employee_name,পদবি:x.designation,মাস:x.month,
+      মূল_বেতন:money(x.basic_salary),ভাতা:money(x.allowance),Gross:money(x.gross),কর্তন:money(x.deduction),
+      অগ্রিম:money(x.advance),Net:money(x.net),অবস্থা:x.status,
+      কাজ:x.status==='paid'?'পরিশোধিত':`<button class="secondary" onclick="paySalary(${x.id})">বেতন পরিশোধ</button>`})))+
+    `<p><b>মোট Net বেতন: ${money(d.total_net)}</b></p>`;
+  }catch(e){toast(e.message)}
+}
+async function paySalary(id){
+  try{const r=await api(`/api/payroll/${id}/pay`,{method:'POST',body:JSON.stringify({account_id:1,date:today()})});
+    toast('বেতন পরিশোধ হয়েছে: '+money(r.net));loadPayroll();loadDashboard()}catch(e){toast(e.message)}
+}
+
+
+// ---- IMEI / barcode scanning (camera + hardware scanner) ----
+let scanStream=null, scanTimer=null, scanTarget=null, scanMode='append', lastScanned='';
+async function startScan(targetId,mode){
+  scanTarget=targetId; scanMode=mode; lastScanned='';
+  if(!('BarcodeDetector' in window)){
+    toast('এই ব্রাউজারে ক্যামেরা Barcode Scan সাপোর্ট করে না। Android Chrome ব্যবহার করুন, অথবা IMEI হাতে লিখুন / USB Barcode Scanner দিয়ে Scan করুন।');
+    $(targetId).focus(); return;
+  }
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  }catch(e){ toast('ক্যামেরা চালু করা যায়নি: '+e.message); return; }
+  $('scanModal').style.display='grid';
+  const video=$('scanVideo'); video.srcObject=scanStream; await video.play();
+  $('scanStatus').textContent='Barcode-এর দিকে ক্যামেরা ধরুন…';
+  const detector=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','itf','upc_a','upc_e']});
+  scanTimer=setInterval(async()=>{
+    try{
+      const codes=await detector.detect(video);
+      if(codes.length){
+        const value=(codes[0].rawValue||'').replace(/[^0-9A-Za-z]/g,'');
+        if(value && value!==lastScanned){ lastScanned=value; onScanned(value); }
+      }
+    }catch(e){}
+  },350);
+}
+function onScanned(value){
+  const el=$(scanTarget);
+  if(navigator.vibrate)navigator.vibrate(120);
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();
+    o.frequency.value=1200;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.12);}catch(e){}
+  if(scanMode==='single'){ el.value=value; toast('Scan হয়েছে: '+value); stopScan(); return; }
+  const lines=el.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(lines.some(l=>l.split(',')[0].trim()===value)){ $('scanStatus').textContent='এই IMEI আগেই যোগ হয়েছে: '+value; return; }
+  if(scanMode==='sale'){
+    const price=prompt('IMEI '+value+'-এর বিক্রয়মূল্য লিখুন','');
+    if(price===null){return}
+    lines.push(value+','+(Number(price)||0));
+  }else{
+    lines.push(value);
+  }
+  el.value=lines.join('\n');
+  $('scanStatus').textContent='যোগ হয়েছে: '+value+' — পরেরটি Scan করুন, শেষ হলে বন্ধ করুন।';
+  toast('IMEI যোগ হয়েছে: '+value);
+}
+function stopScan(){
+  if(scanTimer)clearInterval(scanTimer); scanTimer=null;
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+  $('scanModal').style.display='none';
+}
+// Hardware (USB/Bluetooth) barcode scanners type very fast and end with Enter;
+// the IMEI text areas already accept that input directly.
+
+// ---- Thermal (58/80mm) and A4 invoice printing ----
+function amountInWords(n){
+  const ones=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function two(x){return x<20?ones[x]:tens[Math.floor(x/10)]+(x%10?' '+ones[x%10]:'')}
+  function three(x){return (Math.floor(x/100)?ones[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'')}
+  n=Math.round(Number(n)||0); if(!n)return 'Zero';
+  let out='';
+  const crore=Math.floor(n/10000000); n%=10000000;
+  const lakh=Math.floor(n/100000); n%=100000;
+  const thousand=Math.floor(n/1000); n%=1000;
+  if(crore)out+=three(crore)+' Crore ';
+  if(lakh)out+=two(lakh)+' Lakh ';
+  if(thousand)out+=two(thousand)+' Thousand ';
+  if(n)out+=three(n);
+  return out.trim();
+}
+async function printInvoice(ref,size){
+  if(!ref){toast('Invoice নম্বর লিখুন');return}
+  let d;
+  try{d=await api('/api/invoices/'+encodeURIComponent(ref))}catch(e){toast(e.message);return}
+  const s=d.sale, st=d.settings||{};
+  const company=st.company_name||'Mobile Dealer ERP';
+  const address=st.company_address||'';
+  const items=d.items.map((i,idx)=>({n:idx+1,
+    name:`${i.brand} ${i.model} ${i.color||''} ${i.ram||''}/${i.rom||''}`.trim(),
+    imei:i.imei1+(i.imei2?' / '+i.imei2:''), price:i.sale_price||0, warranty:i.warranty_end||''}));
+  const w=window.open('','_blank','width=420,height=700');
+  if(!w){toast('Print Window খোলা যায়নি — Popup Allow করুন');return}
+  if(size==='a4'){
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${s.invoice_no}</title>
+    <style>@page{size:A4;margin:14mm}body{font-family:system-ui,sans-serif;color:#111}
+    h1{margin:0}.muted{color:#555}table{width:100%;border-collapse:collapse;margin:16px 0}
+    th,td{border:1px solid #ccc;padding:8px;text-align:left}.r{text-align:right}
+    .total{font-size:18px;font-weight:700}</style></head><body>
+    <h1>${company}</h1><div class="muted">${address}</div>
+    <h2>Sales Invoice</h2>
+    <p>Invoice: <b>${s.invoice_no}</b> &nbsp; তারিখ: ${s.date} &nbsp; Branch: ${s.branch_name}<br>
+    ক্রেতা: <b>${s.party_name}</b> ${s.party_mobile||''}<br>${s.party_address||''}</p>
+    <table><tr><th>#</th><th>পণ্য ও IMEI</th><th>Warranty শেষ</th><th class="r">মূল্য</th></tr>
+    ${items.map(i=>`<tr><td>${i.n}</td><td>${i.name}<br>IMEI: ${i.imei}</td><td>${i.warranty}</td><td class="r">${money(i.price)}</td></tr>`).join('')}
+    </table>
+    <p class="r">Subtotal: ${money(d.subtotal)}<br>ছাড়: ${money(s.discount)}<br>
+    <span class="total">সর্বমোট: ${money(s.total)}</span><br>আদায়: ${money(s.paid)}<br>বকেয়া: ${money(s.due)}</p>
+    <p>কথায়: ${amountInWords(s.total)} Taka only.</p>
+    <p class="muted">ধন্যবাদ। Warranty-এর জন্য এই Invoice সংরক্ষণ করুন।</p>
+    <script>window.onload=()=>window.print()<\/script></body></html>`);
+  }else{
+    const mm=size==='58'?'58mm':'80mm';
+    const fs=size==='58'?'11px':'12.5px';
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${s.invoice_no}</title>
+    <style>@page{size:${mm} auto;margin:2mm}body{width:${size==='58'?'52mm':'72mm'};margin:0 auto;
+    font-family:ui-monospace,monospace;font-size:${fs};color:#000;line-height:1.45}
+    .c{text-align:center}.b{font-weight:700}.line{border-top:1px dashed #000;margin:6px 0}
+    .row{display:flex;justify-content:space-between;gap:8px}.big{font-size:15px;font-weight:700}</style></head><body>
+    <div class="c"><div class="big">${company}</div><div>${address}</div>
+    <div class="b">Sales Invoice</div></div>
+    <div class="line"></div>
+    <div>Invoice: ${s.invoice_no}</div><div>তারিখ: ${s.date}</div>
+    <div>ক্রেতা: ${s.party_name} ${s.party_mobile||''}</div>
+    <div class="line"></div>
+    ${items.map(i=>`<div class="b">${i.n}. ${i.name}</div><div>IMEI: ${i.imei}</div>
+      ${i.warranty?`<div>Warranty শেষ: ${i.warranty}</div>`:''}
+      <div class="row"><span>মূল্য</span><span>${money(i.price)}</span></div>`).join('')}
+    <div class="line"></div>
+    <div class="row"><span>Subtotal</span><span>${money(d.subtotal)}</span></div>
+    <div class="row"><span>ছাড়</span><span>${money(s.discount)}</span></div>
+    <div class="row big"><span>সর্বমোট</span><span>${money(s.total)}</span></div>
+    <div class="row"><span>আদায়</span><span>${money(s.paid)}</span></div>
+    <div class="row b"><span>বকেয়া</span><span>${money(s.due)}</span></div>
+    <div class="line"></div>
+    <div>কথায়: ${amountInWords(s.total)} Taka only.</div>
+    <div class="c" style="margin-top:8px">ধন্যবাদ!<br>Warranty-এর জন্য Invoice রাখুন।</div>
+    <script>window.onload=()=>window.print()<\/script></body></html>`);
+  }
+  w.document.close();
+}
+
+
+async function closingStock(){
+  try{const r=await api('/api/accounts/closing-stock',{method:'POST',body:JSON.stringify({
+    date:$('csDate').value,amount:Number($('csAmount').value||0)})});
+    toast(r.duplicate?r.message:('Closing Stock সমন্বয় হয়েছে: '+money(r.amount)));
+    profitLoss()}catch(e){toast(e.message)}
+}
+
+// ---- Field validation ----
+function markInvalid(el,msg){if(!el)return;el.classList.add('invalid');el.focus();
+  let e=el.parentElement.querySelector('.field-error');
+  if(!e){e=document.createElement('div');e.className='field-error';el.parentElement.appendChild(e)}
+  e.textContent=msg;
+  el.addEventListener('input',()=>{el.classList.remove('invalid');e.textContent=''},{once:true});}
+function validMobile(m){return /^01[3-9]\d{8}$/.test((m||'').trim())}
+function validImei(imei){if(!/^\d{15}$/.test(imei))return false;let t=0;
+  [...imei].reverse().forEach((ch,i)=>{let d=+ch;if(i%2===1){d*=2;if(d>9)d-=9}t+=d});return t%10===0}
+function validateImeiLines(el,withPrice){
+  const lines=el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){markInvalid(el,'কমপক্ষে একটি IMEI দিতে হবে');toast('IMEI দিতে হবে');return false}
+  const seen=new Set();
+  for(const line of lines){const p=line.split(',').map(x=>x.trim());const imei=p[0];
+    if(seen.has(imei)){markInvalid(el,'IMEI '+imei+' দুইবার আছে');toast('একই IMEI দুইবার আছে');return false}
+    seen.add(imei);
+    if(!/^\d{15}$/.test(imei)){markInvalid(el,'IMEI 15 সংখ্যার হতে হবে: '+imei);toast('IMEI সঠিক নয়: '+imei);return false}
+    if(!validImei(imei)&&!confirm('IMEI '+imei+'-এর Check Digit মিলছে না। তবুও এগিয়ে যাবেন?'))return false;
+    if(withPrice&&!(Number(p[1])>0)){markInvalid(el,'প্রতিটি IMEI-এর পাশে বিক্রয়মূল্য দিতে হবে');toast('বিক্রয়মূল্য সঠিক নয়');return false}}
+  return true}
+
+// ---- Keyboard fast use ----
+function toggleShortcuts(){const m=$('shortcutHelp');m.style.display=m.style.display==='block'?'none':'block'}
+function focusFirst(pageId){const sec=$('page-'+pageId);if(!sec)return;
+  const el=sec.querySelector('input:not([type=hidden]),select,textarea');
+  if(el)setTimeout(()=>el.focus(),60)}
+const pageSave={purchase:()=>savePurchase(),sale:()=>saveSale(),master:()=>saveMaster(),
+  ledger:()=>saveLedgerLine(),money:()=>saveCollection()};
+document.addEventListener('keydown',e=>{
+  const helpEl=$('shortcutHelp');const helpOpen=helpEl&&helpEl.style.display==='block';
+  if(e.key==='Escape'&&helpOpen){toggleShortcuts();return}
+  if(e.key==='F1'){e.preventDefault();toggleShortcuts();return}
+  const fmap={F2:['sale','Sales / POS'],F3:['purchase','Purchase'],F4:['money','Collection ও খরচ'],
+    F5:['stock','Stock ও IMEI'],F6:['reports','Reports'],F7:['ledger','Daily Ledger'],
+    F8:['advanced','Advanced সুবিধা'],F9:['dashboard','Dashboard'],F10:['detail','বিস্তারিত Feature']};
+  if(fmap[e.key]&&token){e.preventDefault();showPage(...fmap[e.key]);return}
+  if(e.altKey&&/^[1-9]$/.test(e.key)&&token){e.preventDefault();const p=pages[+e.key-1];if(p)showPage(p[0],p[1]);return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();
+    const active=document.querySelector('.page.active');
+    const id=active?active.id.replace('page-',''):'';
+    if(pageSave[id])pageSave[id]();else toast('এই পেজে Ctrl+S সংরক্ষণ নেই');return}
+  if(e.key==='Enter'&&e.target.matches('input,select')&&e.target.type!=='date'){
+    const sec=e.target.closest('.page')||document;
+    const fields=[...sec.querySelectorAll('input,select,textarea')].filter(x=>x.offsetParent!==null);
+    const i=fields.indexOf(e.target);
+    if(i>=0&&i<fields.length-1){e.preventDefault();fields[i+1].focus()}}
+});
+document.addEventListener('focusin',e=>{
+  if(e.target.matches('input[type=number],input[type=text]'))setTimeout(()=>e.target.select(),0)});
+
+// ---- Advanced page ----
+async function loadAdvanced(){
+  try{const d=await api('/api/advanced/overview');
+  $('lockInfo').textContent=d.lock_until?('Data Lock: '+d.lock_until+' পর্যন্ত'):'Data Lock নেই';
+  $('advPriceHistory').innerHTML='<h3>মূল্য বদলের ইতিহাস</h3>'+table(d.price_history.map(x=>({Brand:x.brand,Model:x.model,Dealer:money(x.dealer_price),Retail:money(x.retail_price),তারিখ:x.effective_date})));
+  $('advOrders').innerHTML='<h3>Order তালিকা</h3>'+table(d.orders.map(x=>({নম্বর:x.order_no,ধরন:x.type,Party:x.party_name||'',পণ্য:x.items,টাকা:money(x.amount),Status:x.status,
+    কাজ:`<button class="secondary" onclick="advOrderStatus(${x.id},'approved')">Approve</button> <button class="secondary" onclick="advOrderStatus(${x.id},'delivered')">Delivered</button> <button class="secondary" onclick="advOrderStatus(${x.id},'cancelled')">Cancel</button>`})));
+  $('advAdjustments').innerHTML='<h3>সাম্প্রতিক Adjustment</h3>'+table(d.adjustments.map(x=>({তারিখ:x.date,IMEI:x.imei1,অবস্থা:x.status,কারণ:x.reason})));
+  $('advDayCloses').innerHTML='<h3>Day Close ইতিহাস</h3>'+table(d.day_closes.map(x=>({তারিখ:x.date,গোনা:money(x.counted_cash),System:money(x.system_cash),পার্থক্য:money(x.difference)})));
+  $('advAssets').innerHTML='<h3>Asset তালিকা</h3>'+table(d.assets.map(x=>({নাম:x.name,মূল্য:money(x.cost),বার্ষিক_অবচয়:money(x.annual_depreciation),বর্তমান_মূল্য:money(x.book_value)})));
+  $('advBudgets').innerHTML='<h3>Budget Variance</h3>'+table(d.budgets.map(x=>({মাস:x.month,খাত:x.head,Budget:money(x.amount),আসল_খরচ:money(x.actual),বাকি:money(x.variance)})));
+  $('advClaims').innerHTML='<h3>Claim তালিকা</h3>'+table(d.claims.map(x=>({Supplier:x.supplier_name||'',Scheme:x.scheme_name,সময়কাল:x.period,টাকা:money(x.amount),Status:x.status,
+    কাজ:x.status==='received'?'':`<button class="secondary" onclick="advClaimReceive(${x.id})">পেয়েছি</button>`})));
+  $('advEmi').innerHTML='<h3>EMI তালিকা</h3>'+table(d.emi.map(x=>({Customer:x.party_name||'',পণ্য:x.item,মোট:money(x.total),মাসিক:money(x.monthly),দেওয়া:x.paid_installments+'/'+x.months,Status:x.status,
+    কাজ:x.status==='completed'?'':`<button class="secondary" onclick="advEmiPay(${x.id})">কিস্তি পেলাম</button>`})));
+  $('advRecon').innerHTML='<h3>Reconciliation ইতিহাস</h3>'+table(d.reconciliations.map(x=>({তারিখ:x.date,Account:x.account_name,Statement:money(x.statement_balance),System:money(x.system_balance),পার্থক্য:money(x.difference)})));
+  $('advCredit').innerHTML='<h3>Credit Limit অবস্থা</h3>'+table(d.credit_limits.map(x=>({নাম:x.name,Limit:money(x.credit_limit),বর্তমান_বকেয়া:money(x.current_due),বাকি:money(x.credit_limit-x.current_due)})));
+  $('advAgeing').innerHTML='<h3>IMEI Stock Ageing</h3>'+table(d.stock_ageing.map(x=>({বয়স:x.bucket,পরিমাণ:x.qty,মূল্য:money(x.value)})));
+  $('advAnalysis').innerHTML='<h3>সেরা Dealer</h3>'+table(d.top_dealers.map(x=>({নাম:x.name,Invoice:x.invoices,বিক্রয়:money(x.sales),বকেয়া:money(x.due)})))
+    +'<h3>মাসভিত্তিক বিক্রয়</h3>'+table(d.month_wise.map(x=>({মাস:x.month,বিক্রয়:money(x.sales),Invoice:x.invoices})))
+    +'<h3>Branchভিত্তিক বিক্রয়</h3>'+table(d.branch_wise.map(x=>({Branch:x.branch,বিক্রয়:money(x.sales),Invoice:x.invoices})));
+  }catch(e){toast(e.message)}
+}
+async function advPost(path,body,msg){try{const r=await api(path,{method:'POST',body:JSON.stringify(body)});
+  toast(msg||'সংরক্ষিত হয়েছে');await loadAdvanced();return r}catch(e){toast(e.message)}}
+async function advSavePrice(){await advPost('/api/advanced/price-list',{variant_id:Number($('advVariant').value),
+  dealer_price:Number($('advDealerPrice').value||0),retail_price:Number($('advRetailPrice').value||0)},'Price List হালনাগাদ হয়েছে');await refresh()}
+async function advSaveOrder(){await advPost('/api/advanced/orders',{type:$('advOrderType').value,
+  party_id:Number($('advOrderParty').value),branch_id:Number($('advBranch').value),items:$('advOrderItems').value,
+  qty:Number($('advOrderQty').value||0),amount:Number($('advOrderAmount').value||0)},'Order সংরক্ষিত হয়েছে')}
+async function advOrderStatus(id,status){await advPost('/api/advanced/orders/'+id+'/status',{status},'Order Status বদলেছে')}
+async function advSaveAdjustment(){const imei=$('advAdjImei').value.trim();
+  if(!/^\d{15}$/.test(imei)){markInvalid($('advAdjImei'),'IMEI 15 সংখ্যার হতে হবে');return}
+  await advPost('/api/advanced/stock-adjustment',{imei1:imei,status:$('advAdjStatus').value,reason:$('advAdjReason').value},'Stock Adjustment হয়েছে')}
+async function advDayClose(){const r=await advPost('/api/advanced/day-close',{branch_id:Number($('advBranch').value),
+  counted_cash:Number($('advCountedCash').value||0)},'Day Close হয়েছে');
+  if(r)toast('System নগদ '+money(r.system_cash)+', পার্থক্য '+money(r.difference))}
+async function advDataLock(){await advPost('/api/advanced/data-lock',{lock_until:$('advLockUntil').value},'Data Lock দেওয়া হয়েছে')}
+async function advDataUnlock(){await advPost('/api/advanced/data-lock',{lock_until:''},'Data Lock খোলা হয়েছে')}
+async function advSaveAsset(){await advPost('/api/advanced/assets',{name:$('advAssetName').value,
+  cost:Number($('advAssetCost').value||0),life_years:Number($('advAssetLife').value||5),branch_id:Number($('advBranch').value)},'Asset যোগ হয়েছে')}
+async function advSaveBudget(){await advPost('/api/advanced/budgets',{month:$('advBudgetMonth').value,
+  head:$('advBudgetHead').value,amount:Number($('advBudgetAmount').value||0)},'Budget সংরক্ষিত হয়েছে')}
+async function advSaveClaim(){await advPost('/api/advanced/claims',{supplier_id:Number($('advClaimSupplier').value),
+  scheme_name:$('advClaimName').value,period:$('advClaimPeriod').value,amount:Number($('advClaimAmount').value||0)},'Claim সংরক্ষিত হয়েছে')}
+async function advClaimReceive(id){await advPost('/api/advanced/claims/'+id+'/receive',{},'Claim পাওয়া হিসেবে চিহ্নিত হয়েছে')}
+async function advSaveEmi(){const r=await advPost('/api/advanced/emi',{party_id:Number($('advEmiParty').value),
+  item:$('advEmiItem').value,total:Number($('advEmiTotal').value||0),down_payment:Number($('advEmiDown').value||0),
+  months:Number($('advEmiMonths').value||0)},'EMI Plan তৈরি হয়েছে');
+  if(r)toast('মাসিক কিস্তি: '+money(r.monthly))}
+async function advEmiPay(id){await advPost('/api/advanced/emi/'+id+'/pay',{},'কিস্তি জমা হয়েছে')}
+async function advSaveRecon(){const r=await advPost('/api/advanced/bank-reconciliation',
+  {account_id:Number($('advReconAccount').value),statement_balance:Number($('advReconBalance').value||0)},'Reconciliation হয়েছে');
+  if(r)toast('System জের '+money(r.system_balance)+', পার্থক্য '+money(r.difference))}
+async function advCashFlow(){try{const d=await api('/api/advanced/cash-flow');
+  $('advAnalysis').innerHTML='<h3>Cash Flow</h3>'+table([{বিক্রয়ে_আদায়:money(d.sales_collection),
+  Dealer_আদায়:money(d.dealer_collection),ক্রয়ে_পরিশোধ:money(d.purchase_payment),
+  Supplier_পরিশোধ:money(d.supplier_payment),খরচ:money(d.expenses),নিট_Cash_Flow:money(d.net_cash_flow)}])}catch(e){toast(e.message)}}
+async function advInterest(){const rate=prompt('মাসিক সুদের হার (%)','1');if(rate===null)return;
+  try{const d=await api('/api/advanced/interest?rate='+encodeURIComponent(rate));
+  $('advAnalysis').innerHTML='<h3>বকেয়ার সুদ (মোট '+money(d.total_interest)+')</h3>'+
+    table(d.rows.map(x=>({Party:x.party,Invoice:x.invoice_no,তারিখ:x.date,বকেয়া:money(x.due),বয়স_দিন:x.age_days,সুদ:money(x.interest)})))}catch(e){toast(e.message)}}
+
+
+// ---- Detailed features page ----
+const bnDigits=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+async function loadDetail(){loadFinal();
+  try{const d=await api('/api/detail/overview');
+  $('detailDbInfo').textContent='Ledger '+d.db_info.ledgers+' • Voucher '+d.db_info.journals+' • Party '+d.db_info.parties+' • IMEI '+d.db_info.imei_units+' • User '+d.db_info.users;
+  const byKind={};d.config.forEach(c=>{(byKind[c.kind]=byKind[c.kind]||[]).push(c.name+(c.value?' ('+c.value+')':''))});
+  $('dtConfigList').innerHTML='<h3>বর্তমান Configuration</h3>'+table(Object.entries(byKind).map(([k,v])=>({ধরন:k,তালিকা:v.join(', ')})));
+  $('dtSrList').innerHTML='<h3>SR তালিকা</h3>'+table(d.sr_ledgers.map(x=>({নাম:x.sr_name,মোবাইল:x.mobile,এলাকা:x.area,Commission:x.commission_percent+'%'})));
+  $('dtCostSummary').innerHTML='<h3>Cost Centre সারসংক্ষেপ</h3>'+table(d.cost_centre_summary.map(x=>({Centre:x.cost_centre,Category:x.category,মোট:money(x.total)})));
+  $('dtReminders').innerHTML=table(d.ageing_reminders.map(x=>({Party:x.party,মোবাইল:x.mobile,Invoice:x.invoice_no,বকেয়া:money(x.due),বয়স_দিন:x.age_days})));
+  $('dtRevalList').innerHTML='<h3>Revaluation ইতিহাস</h3>'+table(d.revaluations.map(x=>({তারিখ:x.date,লক্ষ্য:x.target,আগের:money(x.old_value),নতুন:money(x.new_value)})))
+    +'<h3>Landed Cost ইতিহাস</h3>'+table(d.landed_costs.map(x=>({Purchase:x.purchase_id,খাত:x.head,টাকা:money(x.amount)})));
+  $('dtVouchers').innerHTML=table(d.voucher_list.slice(0,15).map(x=>({নম্বর:x.voucher_no,তারিখ:x.date,ধরন:x.type,বিবরণ:x.narration,
+    কাজ:`<button class="secondary" onclick="dtReverse(${x.id})">Reverse</button>`})));
+  $('dtDeleteLog').innerHTML=table(d.delete_log.map(x=>({সময়:x.created_at,বিষয়:x.entity,ID:x.entity_id,কাজ:x.action,বিবরণ:x.details})));
+  $('dtFinance').innerHTML='<h3>Income & Expenditure</h3>'+table([{আয়:money(d.income_expenditure.income),ব্যয়:money(d.income_expenditure.expenditure),উদ্বৃত্ত:money(d.income_expenditure.surplus)}])
+    +'<h3>Receipt & Payment</h3>'+table([{প্রাপ্তি:money(d.receipt_payment.receipts),পরিশোধ:money(d.receipt_payment.payments)}])
+    +'<h3>Ratio Analysis</h3>'+table([{Current_Ratio:d.ratio.current_ratio??'—',Debt_Equity:d.ratio.debt_equity??'—',Margin:d.ratio.gross_margin_percent+'%',সম্পদ:money(d.ratio.assets),দায়:money(d.ratio.liabilities),মূলধন:money(d.ratio.equity)}]);
+  $('dtGroup').innerHTML='<h3>Group Summary</h3>'+table(d.group_summary.map(x=>({Group:x.type,Ledger:x.ledgers,জের:money(x.balance)})))
+    +'<h3>General Ledger (প্রথম ৬০)</h3>'+table(d.general_ledger.map(x=>({Code:x.code,নাম:x.name,ধরন:x.type,Debit:money(x.debit),Credit:money(x.credit)})));
+  $('dtComparative').innerHTML='<h3>তুলনামূলক মাসিক</h3>'+table(d.comparative_monthly.map(x=>({মাস:x.month,বিক্রয়:money(x.sales),ক্রয়:money(x.purchase),খরচ:money(x.expense),আদায়:money(x.collection)})))
+    +'<h3>Modelভিত্তিক লাভ</h3>'+table(d.profitability.map(x=>({Brand:x.brand,Model:x.model,পরিমাণ:x.qty,বিক্রয়:money(x.sales),খরচ:money(x.cost),লাভ:money(x.profit)})))
+    +'<h3>ছাড় Report</h3>'+table(d.discount_report.map(x=>({Party:x.party,Invoice:x.invoices,ছাড়:money(x.discount),বিক্রয়:money(x.sales)})))
+    +'<h3>Customer বকেয়া (মাসভিত্তিক Graph তথ্য)</h3>'+table(d.customer_balance_monthly.map(x=>({মাস:x.month,বকেয়া:money(x.due),Invoice:x.invoices})))
+    +'<h3>Supplier বকেয়া (মাসভিত্তিক)</h3>'+table(d.supplier_balance_monthly.map(x=>({মাস:x.month,বকেয়া:money(x.due)})))
+    +'<h3>ক্রয় ও পরিশোধ (মাসভিত্তিক)</h3>'+table(d.purchase_by_month.map(x=>({মাস:x.month,ক্রয়:money(x.purchase),পরিশোধ:money(x.paid),বকেয়া:money(x.due)})))
+    +'<h3>পণ্যভিত্তিক মাসিক ক্রয়</h3>'+table(d.item_purchase_monthly.map(x=>({মাস:x.month,Brand:x.brand,Model:x.model,পরিমাণ:x.qty,টাকা:money(x.amount)})));
+  $('dtStockReports').innerHTML='<h3>Locationভিত্তিক স্টক</h3>'+table(d.location_summary.map(x=>({Branch:x.branch,অবস্থা:x.status,পরিমাণ:x.qty,মূল্য:money(x.value)})))
+    +'<h3>Categoryভিত্তিক স্টক</h3>'+table(d.category_summary.map(x=>({Category:x.category,পণ্য:x.items,পরিমাণ:x.qty,মূল্য:money(x.value)})))
+    +'<h3>Negative Stock</h3>'+table(d.negative_stock.map(x=>({নাম:x.name,Category:x.category,স্টক:x.stock_qty})))
+    +'<h3>Stock Movement</h3>'+table(d.stock_movement.slice(0,15).map(x=>({তারিখ:x.date,ধরন:x.type,IMEI:x.imei1,Branch:x.branch||''})))
+    +'<h3>Store Ledger</h3>'+table(d.store_ledger.slice(0,15).map(x=>({তারিখ:x.date,পণ্য:x.product,ধরন:x.type,পরিমাণ:x.qty,মোট:money(x.total)})))
+    +'<h3>Physical Stock Variance</h3>'+table(d.physical_variance.map(x=>({তারিখ:x.date,IMEI:x.imei1,অবস্থা:x.status,কারণ:x.reason})));
+  $('dtConsolidation').innerHTML=table(d.branch_consolidation.map(x=>({Branch:x.branch,বিক্রয়:money(x.sales),ক্রয়:money(x.purchase),স্টক:x.stock_qty,আদায়:money(x.collection)})));
+  }catch(e){toast(e.message)}
+}
+async function dtPost(path,body,msg){try{const r=await api(path,{method:'POST',body:JSON.stringify(body||{})});
+  toast(msg||'সংরক্ষিত হয়েছে');await loadDetail();return r}catch(e){toast(e.message)}}
+async function dtSaveConfig(){await dtPost('/api/detail/config',{kind:$('dtConfigKind').value,
+  name:$('dtConfigName').value,value:$('dtConfigValue').value},'Configuration সংরক্ষিত হয়েছে')}
+async function dtSaveSr(){const m=$('dtSrMobile').value.trim();
+  if(m&&!validMobile(m)){markInvalid($('dtSrMobile'),'মোবাইল নম্বর 01 দিয়ে শুরু 11 সংখ্যার হতে হবে');return}
+  await dtPost('/api/detail/sr-ledger',{sr_name:$('dtSrName').value,mobile:m,area:$('dtSrArea').value,
+  commission_percent:Number($('dtSrCommission').value||0)},'SR Ledger যোগ হয়েছে')}
+async function dtSaveCostAlloc(){await dtPost('/api/detail/cost-allocation',{cost_centre:$('dtCostCentre').value,
+  category:$('dtCostCategory').value,amount:Number($('dtCostAmount').value||0)},'Cost Allocation হয়েছে')}
+async function dtVatCalc(inclusive){try{const d=await api('/api/detail/vat-calc?amount='+
+  encodeURIComponent($('dtVatAmount').value||0)+'&rate='+encodeURIComponent($('dtVatRate').value||15)+'&inclusive='+inclusive);
+  $('dtVatResult').innerHTML=table([{মূল_দাম:money(d.base),VAT:money(d.vat)+' ('+d.vat_rate+'%)',মোট:money(d.total)}])
+  +'<p class="muted">'+d.mushak_note+'</p>'}catch(e){toast(e.message)}}
+function dtCalc(){const expr=$('dtCalcExpr').value.replace(/[^0-9+\-*/.() ]/g,'');
+  try{$('dtCalcResult').textContent='= '+money(Function('return ('+expr+')')())}catch(e){toast('হিসাবটি সঠিক নয়')}}
+async function dtBillWise(){try{const d=await api('/api/detail/bill-wise/'+$('dtBillParty').value);
+  $('dtBillResult').innerHTML='<h3>বিক্রয় Bill</h3>'+table(d.sales_bills.map(x=>({Invoice:x.invoice_no,তারিখ:x.date,মোট:money(x.total),আদায়:money(x.paid),বকেয়া:money(x.due)})))
+  +'<h3>ক্রয় Bill</h3>'+table(d.purchase_bills.map(x=>({Invoice:x.invoice_no,তারিখ:x.date,মোট:money(x.total),পরিশোধ:money(x.paid),বকেয়া:money(x.due)})))
+  +'<h3>আদায়</h3>'+table(d.collections.map(x=>({তারিখ:x.date,টাকা:money(x.amount),মাধ্যম:x.method,Reference:x.reference})))}catch(e){toast(e.message)}}
+async function dtRevalue(){await dtPost('/api/detail/stock-revaluation',{variant_id:Number($('dtRevalVariant').value),
+  new_value:Number($('dtRevalValue').value||0)},'Stock Revaluation হয়েছে')}
+async function dtLanded(){const r=await dtPost('/api/detail/landed-cost',{purchase_id:Number($('dtLandedPurchase').value),
+  head:$('dtLandedHead').value,amount:Number($('dtLandedAmount').value||0)},'Landed Cost ভাগ হয়েছে');
+  if(r)toast(r.units+'টি IMEI-তে ভাগ হয়েছে, গড়ে '+money(r.per_unit_average))}
+async function dtReverse(id){if(!confirm('এই Voucher-এর Reverse Entry দেবেন? মূল Voucher মুছবে না, উল্টো Entry যাবে।'))return;
+  await dtPost('/api/detail/voucher-reverse/'+id,{},'Reverse Entry হয়েছে')}
+async function detailRebuild(){const r=await dtPost('/api/detail/rebuild',{},'Rebuild সম্পন্ন');
+  if(r)toast(r.message+' (Integrity: '+r.integrity+')')}
+async function dtCompanySplit(){try{const d=await api('/api/detail/company-export/'+$('dtSplitBranch').value);
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='branch-'+$('dtSplitBranch').value+'-export.json';a.click();toast('Branch ডেটা Export হয়েছে')}catch(e){toast(e.message)}}
+async function dtBanglaPrint(){const ref=$('dtBanglaInvoice').value.trim();if(!ref){toast('Invoice নম্বর দিন');return}
+  try{const d=await api('/api/invoices/'+encodeURIComponent(ref));
+  const w=window.open('','_blank');
+  w.document.write('<html><head><title>বাংলা Invoice</title><style>body{font-family:sans-serif;padding:30px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style></head><body>'
+  +'<h2>'+(d.company_name||'Mobile Dealer ERP')+'</h2><p>'+(d.company_address||'')+'</p>'
+  +'<p>Invoice: '+bnDigits(d.invoice_no)+' &nbsp; তারিখ: '+bnDigits(d.date)+'</p>'
+  +'<p>ক্রেতা: '+d.party_name+' &nbsp; মোবাইল: '+bnDigits(d.party_mobile||'')+'</p>'
+  +'<table><tr><th>পণ্য</th><th>IMEI</th><th>মূল্য</th></tr>'
+  +d.items.map(i=>'<tr><td>'+i.brand+' '+i.model+' '+i.variant+'</td><td>'+bnDigits(i.imei1)+'</td><td>'+bnDigits(money(i.sale_price))+'</td></tr>').join('')
+  +'</table><p>মোট: '+bnDigits(money(d.total))+' &nbsp; আদায়: '+bnDigits(money(d.paid))+' &nbsp; বকেয়া: '+bnDigits(money(d.due))+'</p>'
+  +'<script>window.print()<\/script></body></html>');w.document.close()}catch(e){toast(e.message)}}
+
+
+// ---- Final features: graph, company, registration, options, FX, manufacturing ----
+function barGraph(rows,labelKey,series){
+  if(!rows||!rows.length)return '<p class="muted">Graph-এর তথ্য নেই।</p>';
+  const max=Math.max(...rows.flatMap(r=>series.map(s=>Number(r[s.key])||0)),1);
+  const W=520,H=190,pad=34,bw=Math.max((W-pad*2)/rows.length/ (series.length+0.6),4);
+  let svg=`<svg viewBox="0 0 ${W} ${H+28}" style="width:100%;max-width:560px">`;
+  svg+=`<line x1="${pad}" y1="${H}" x2="${W-pad}" y2="${H}" stroke="#999"/>`;
+  rows.forEach((r,i)=>{const x0=pad+i*(W-pad*2)/rows.length;
+    series.forEach((s,j)=>{const v=Math.max(Number(r[s.key])||0,0);const bh=(H-24)*v/max;
+      svg+=`<rect x="${x0+j*bw}" y="${H-bh}" width="${bw-2}" height="${bh}" fill="${s.color}"><title>${r[labelKey]} ${s.name}: ${money(v)}</title></rect>`});
+    svg+=`<text x="${x0}" y="${H+16}" font-size="10">${r[labelKey]}</text>`});
+  svg+='</svg><p class="muted">'+series.map(s=>`<span style="color:${s.color}">■</span> ${s.name}`).join(' &nbsp; ')+'</p>';
+  return svg}
+async function loadFinal(){
+  try{const d=await api('/api/final/overview');
+  $('fnCustomerGraph').innerHTML=barGraph(d.customer_graph,'month',
+    [{key:'sales',name:'বিক্রয়',color:'#1d7a3a'},{key:'due',name:'বকেয়া',color:'#d97706'}]);
+  $('fnSupplierGraph').innerHTML=barGraph(d.supplier_graph,'month',
+    [{key:'purchase',name:'ক্রয়',color:'#2563eb'},{key:'due',name:'বকেয়া',color:'#dc2626'}]);
+  $('fnCompanies').innerHTML=table(d.companies.map(c=>({ID:c.id,নাম:c.name,ঠিকানা:c.address||'',মোবাইল:c.phone||'',
+    অবস্থা:c.id===d.active_company_id?'✓ সক্রিয়':'',
+    কাজ:c.id===d.active_company_id?'':`<button class="secondary" onclick="fnSelectCompany(${c.id})">Select করুন</button>`})));
+  const r=d.registration;
+  $('fnRegLicense').value=r.reg_license_no||'';$('fnRegOwner').value=r.reg_owner||'';
+  $('fnRegUntil').value=r.reg_valid_until||'';$('fnRegUsers').value=r.reg_users||'';
+  $('fnRegBranches').value=r.reg_branches||'';
+  $('fnRegInfo').innerHTML=r.reg_license_no?`<p class="muted">License: ${r.reg_license_no} • মালিক: ${r.reg_owner} • মেয়াদ: ${r.reg_valid_until}</p>`:'<p class="muted">Registration তথ্য এখনো দেওয়া হয়নি।</p>';
+  const o=d.options;
+  if(o.opt_language)$('optLanguage').value=o.opt_language;
+  if(o.opt_currency_symbol)$('optCurrency').value=o.opt_currency_symbol;
+  if(o.opt_date_format)$('optDateFormat').value=o.opt_date_format;
+  if(o.opt_invoice_prefix)$('optInvoicePrefix').value=o.opt_invoice_prefix;
+  if(o.opt_negative_stock)$('optNegative').value=o.opt_negative_stock;
+  if(o.opt_credit_limit_enforce)$('optCredit').value=o.opt_credit_limit_enforce;
+  if(o.opt_auto_backup)$('optBackup').value=o.opt_auto_backup;
+  if(o.opt_theme)$('optTheme').value=o.opt_theme;
+  if(o.opt_vat_rate)$('optVat').value=o.opt_vat_rate;
+  if(o.opt_warranty_months)$('optWarranty').value=o.opt_warranty_months;
+  if(o.opt_low_stock_alert)$('optLowStock').value=o.opt_low_stock_alert;
+  $('fnCurrencies').innerHTML=table(d.currencies.map(c=>({Code:c.code,নাম:c.name,চিহ্ন:c.symbol,Rate:money(c.exchange_rate),ভিত্তি:c.is_base?'✓':''})))
+    +'<h3>সাম্প্রতিক FX Voucher</h3>'+table(d.fx_vouchers.map(x=>({তারিখ:x.date,মুদ্রা:x.currency_code,পরিমাণ:x.foreign_amount,Rate:x.exchange_rate,টাকা:money(x.bdt_amount)})));
+  $('fnBomList').innerHTML='<h3>BOM/Formula তালিকা</h3>'+table(d.bom.map(x=>({Finished:x.finished,Component:x.component,পরিমাণ:x.qty})));
+  $('fnProductionList').innerHTML='<h3>Production তালিকা</h3>'+table(d.production.map(x=>({নম্বর:x.order_no,তারিখ:x.date,পণ্য:x.finished_name,পরিমাণ:x.qty,খরচ:money(x.component_cost),একক_মূল্য:money(x.unit_cost),অবস্থা:x.status})));
+  }catch(e){toast(e.message)}
+}
+async function fnPost(path,body,msg){try{const r=await api(path,{method:'POST',body:JSON.stringify(body||{})});
+  toast(msg||'সংরক্ষিত হয়েছে');await loadFinal();return r}catch(e){toast(e.message)}}
+async function fnSaveCompany(){await fnPost('/api/final/companies',{name:$('fnCompanyName').value,
+  address:$('fnCompanyAddress').value,phone:$('fnCompanyPhone').value,tin:$('fnCompanyTin').value,
+  trade_license:$('fnCompanyLicense').value},'Company যোগ হয়েছে')}
+async function fnSelectCompany(id){const r=await fnPost('/api/final/companies/'+id+'/select',{},'Company Select হয়েছে');
+  if(r)toast('সক্রিয় Company: '+r.active_company);await refresh()}
+async function fnSaveRegistration(){await fnPost('/api/final/registration',{reg_license_no:$('fnRegLicense').value,
+  reg_owner:$('fnRegOwner').value,reg_valid_until:$('fnRegUntil').value,reg_users:$('fnRegUsers').value,
+  reg_branches:$('fnRegBranches').value},'Registration সংরক্ষিত হয়েছে')}
+async function fnSaveOptions(){await fnPost('/api/final/options',{opt_language:$('optLanguage').value,
+  opt_currency_symbol:$('optCurrency').value,opt_date_format:$('optDateFormat').value,
+  opt_invoice_prefix:$('optInvoicePrefix').value,opt_negative_stock:$('optNegative').value,
+  opt_credit_limit_enforce:$('optCredit').value,opt_auto_backup:$('optBackup').value,opt_theme:$('optTheme').value,
+  opt_vat_rate:$('optVat').value,opt_warranty_months:$('optWarranty').value,opt_low_stock_alert:$('optLowStock').value},
+  'Options সংরক্ষিত হয়েছে')}
+async function fnSaveCurrency(){await fnPost('/api/final/currencies',{code:$('fnFxCode').value,
+  name:$('fnFxName').value,symbol:$('fnFxSymbol').value,exchange_rate:Number($('fnFxRate').value||0)},'Currency সংরক্ষিত হয়েছে')}
+async function fnFxVoucher(){const r=await fnPost('/api/final/fx-voucher',{currency_code:$('fnFxCode').value,
+  foreign_amount:Number($('fnFxAmount').value||0)},'FX Voucher হয়েছে');
+  if(r)$('fnFxResult').innerHTML='<p>টাকায়: <b>'+money(r.bdt_amount)+'</b> (Rate '+r.rate+')</p>'}
+async function fnSaveBom(){await fnPost('/api/final/bom',{finished_product_id:Number($('fnBomFinished').value),
+  component_product_id:Number($('fnBomComponent').value),qty:Number($('fnBomQty').value||0)},'BOM যোগ হয়েছে')}
+async function fnProduction(){const r=await fnPost('/api/final/production',
+  {finished_product_id:Number($('fnBomFinished').value),qty:Number($('fnProdQty').value||0),
+   markup_percent:Number($('fnProdMarkup').value||0),status:$('fnProdStatus').value},'Production সংরক্ষিত হয়েছে');
+  if(r)toast(r.order_no+': মোট খরচ '+money(r.component_cost)+', একক মূল্য '+money(r.unit_cost))}
+async function fnProductionReport(){try{const d=await api('/api/final/production-report');
+  $('fnProductionList').innerHTML='<h3>Production সারসংক্ষেপ</h3>'+table(d.summary.map(x=>({পণ্য:x.finished,Order:x.orders,পরিমাণ:x.qty,খরচ:money(x.cost)})))
+  +'<h3>Component খরচ</h3>'+table(d.consumption.map(x=>({Component:x.component,পরিমাণ:x.qty,টাকা:money(x.amount)})))
+  +'<h3>চলমান কাজ (WIP)</h3>'+table(d.wip.map(x=>({নম্বর:x.order_no,তারিখ:x.date,পরিমাণ:x.qty})))}catch(e){toast(e.message)}}
+
+
+// ---- Sidebar auto-hide + grouped menu ----
+let sidebarPinned=localStorage.getItem('erp_sidebar_pin')==='1';
+let sidebarTimer=null;
+const menuGroups=[
+ ['প্রধান',[['dashboard','🏠','Dashboard'],['master','🗂️','Master Data']]],
+ ['বিক্রয় ও ক্রয়',[['purchase','🛒','Purchase'],['sale','🧾','Sales / POS'],
+   ['stock','📦','Stock ও IMEI'],['money','💵','Collection ও খরচ']]],
+ ['হিসাব ও Report',[['ledger','📒','Daily Ledger'],['reports','📊','Reports'],
+   ['accounts','🏦','Accounts ও Payroll']]],
+ ['ব্যবস্থাপনা',[['more','✨','আরও সুবিধা'],['advanced','🚀','Advanced সুবিধা'],
+   ['detail','🔍','বিস্তারিত Feature'],['reportcenter','🖨️','Report Center (324)'],['features','✨','আরও Feature'],['sync','🔄','Offline Sync']]],
+];
+const subMenus={
+ more:[['Party Ledger','Party Ledger'],['Cheque / PDC','Cheque'],['Service Job','Service'],
+   ['SR Target','Target'],['User ও Settings','User']],
+ advanced:[['Price List','Price List'],['Quotation / Order','Quotation'],
+   ['Day Close','Day Close'],['EMI / কিস্তি','EMI'],['Scheme Claim','Scheme']],
+ detail:[['Balance Graph','Balance Graph'],['Company','Company Install'],
+   ['Registration','Registration'],['Options','Options'],
+   ['Multi-Currency','Multi-Currency'],['Manufacturing','Manufacturing']],
+ accounts:[['Trial Balance','Trial Balance'],['Profit & Loss','Profit'],
+   ['Closing Stock','Closing Stock'],['Payroll','Payroll']],
+ reports:[['সব Report','Reports']],
+};
+function buildMenu(){
+  let html='';
+  for(const [group,items] of menuGroups){
+    html+=`<div class="nav-group">${group}</div>`;
+    for(const [id,icon,label] of items){
+      html+=`<button data-page="${id}" onclick="showPage('${id}','${label}')">`+
+        `<span class="nav-icon">${icon}</span><span class="nav-label">${label}</span></button>`;
+      for(const [subLabel,heading] of (subMenus[id]||[])){
+        html+=`<button class="sub" onclick="goSection('${id}','${label}','${heading}')">`+
+          `<span class="nav-label">• ${subLabel}</span></button>`;
+      }
+    }
+  }
+  $('nav').innerHTML=html;
+}
+function goSection(page,title,heading){
+  showPage(page,title);
+  setTimeout(()=>{
+    const sec=$('page-'+page);
+    const target=[...sec.querySelectorAll('h2,h3')].find(x=>x.textContent.includes(heading));
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  },350);
+}
+function isMobileView(){return window.innerWidth<=1024}
+function openSidebar(){
+  if(isMobileView())document.body.classList.add('sidebar-open');
+  else{document.body.classList.remove('sidebar-hidden','sidebar-collapsed')}
+  scheduleAutoHide();
+}
+function closeSidebar(){document.body.classList.remove('sidebar-open')}
+function hideSidebar(){
+  if(isMobileView())closeSidebar();
+  else document.body.classList.add('sidebar-hidden');
+}
+function toggleSidebar(){
+  if(isMobileView()){
+    document.body.classList.toggle('sidebar-open');
+  }else if(document.body.classList.contains('sidebar-hidden')||
+           document.body.classList.contains('sidebar-collapsed')){
+    document.body.classList.remove('sidebar-hidden','sidebar-collapsed');
+  }else{
+    document.body.classList.add('sidebar-collapsed');
+  }
+  scheduleAutoHide();
+}
+function togglePin(){
+  sidebarPinned=!sidebarPinned;
+  localStorage.setItem('erp_sidebar_pin',sidebarPinned?'1':'0');
+  $('pinBtn').textContent=sidebarPinned?'📌 Pinned':'📌 Pin';
+  if(sidebarPinned){clearTimeout(sidebarTimer);openSidebar()}
+  else scheduleAutoHide();
+  toast(sidebarPinned?'Sidebar স্থির থাকবে':'Sidebar নিজে নিজে লুকাবে');
+}
+function scheduleAutoHide(){
+  clearTimeout(sidebarTimer);
+  if(sidebarPinned)return;
+  sidebarTimer=setTimeout(()=>{
+    if(isMobileView())closeSidebar();
+    else if(!document.body.classList.contains('sidebar-hidden'))
+      document.body.classList.add('sidebar-collapsed');
+  },5000);
+}
+function initSidebar(){
+  $('pinBtn').textContent=sidebarPinned?'📌 Pinned':'📌 Pin';
+  const sb=$('sidebar');
+  ['mouseenter','touchstart','click','keydown'].forEach(ev=>
+    sb.addEventListener(ev,()=>{clearTimeout(sidebarTimer)}, {passive:true}));
+  sb.addEventListener('mouseleave',scheduleAutoHide);
+  if(isMobileView())closeSidebar();
+  else if(!sidebarPinned)document.body.classList.add('sidebar-collapsed');
+  scheduleAutoHide();
+}
+let lastWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+  const w=window.innerWidth;
+  if((lastWidth<=1024)!==(w<=1024)){
+    document.body.classList.remove('sidebar-open','sidebar-hidden');
+    if(w>1024&&!sidebarPinned)document.body.classList.add('sidebar-collapsed');
+    if(w<=1024)document.body.classList.remove('sidebar-collapsed');
+  }
+  lastWidth=w;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeSidebar();
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();toggleSidebar()}
+});
+
+
+// ---- Report Center (324 reports) + Approval + Security ----
+let rcCatalogData=null, rcCurrent=null;
+async function loadReportCenter(){
+  try{
+    if(!rcCatalogData)rcCatalogData=await api('/api/reports-center/catalog');
+    filterReportCatalog();loadApprovals();loadSecurity();
+  }catch(e){toast(e.message)}
+}
+function filterReportCatalog(){
+  if(!rcCatalogData)return;
+  const q=($('rcSearch').value||'').toLowerCase();
+  let html='';
+  for(const g of rcCatalogData.groups){
+    const reps=g.reports.filter(r=>!q||(g.group+' '+r.title+' '+r.file).toLowerCase().includes(q));
+    if(!reps.length)continue;
+    html+=`<h3>${g.group} (${reps.length})</h3><div class="row">`+
+      reps.map(r=>`<button class="secondary" onclick="runReportCenter(${r.id})" title="${r.file}">${r.title}</button>`).join('')+'</div>';
+  }
+  $('rcCatalog').innerHTML=html||'<p class="muted">কোনো Report মিলল না।</p>';
+}
+async function runReportCenter(id){
+  try{
+    const params=new URLSearchParams({date_from:$('rcFrom').value,date_to:$('rcTo').value,
+      branch_id:$('rcBranch').value,party_id:$('rcParty').value,search:$('rcDataSearch').value});
+    rcCurrent=await api('/api/reports-center/run/'+id+'?'+params);
+    $('rcTitle').textContent=rcCurrent.report.title+' — '+rcCurrent.report.group;
+    const totals=Object.entries(rcCurrent.totals||{})
+      .map(([k,v])=>`<span class="badge">${k}: ${money(v)}</span>`).join(' ');
+    $('rcResult').innerHTML=`<p class="muted">${rcCurrent.rows.length}টি লাইন • তৈরি: ${rcCurrent.generated_at}</p>`+
+      (totals?`<p>${totals}</p>`:'')+table(rcCurrent.rows.slice(0,300));
+    $('rcResult').scrollIntoView({behavior:'smooth'});
+  }catch(e){toast(e.message)}
+}
+function printReportCenter(){
+  if(!rcCurrent){toast('আগে একটি Report চালান');return}
+  const orient=$('rcOrientation').value;
+  const cols=rcCurrent.rows.length?Object.keys(rcCurrent.rows[0]):[];
+  const totals=Object.entries(rcCurrent.totals||{})
+    .map(([k,v])=>`<b>${k}:</b> ${money(v)}`).join(' &nbsp; ');
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>${rcCurrent.report.title}</title><style>
+    @page{size:A4 ${orient};margin:14mm}
+    body{font-family:sans-serif;color:#111}h1{font-size:20px;margin:0}h2{font-size:16px;margin:4px 0}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{border:1px solid #999;padding:5px 7px;font-size:12px;text-align:left}
+    th{background:#eef4ee}.head{border-bottom:2px solid #14532d;padding-bottom:8px}
+    .foot{margin-top:16px;border-top:1px solid #999;padding-top:6px;font-size:11px;color:#555}
+    .sign{display:flex;justify-content:space-between;margin-top:44px;font-size:12px}
+    </style></head><body>
+    <div class="head"><h1>${rcCurrent.company.company_name||'Mobile Dealer ERP'}</h1>
+    <div>${rcCurrent.company.company_address||''}</div>
+    <h2>${rcCurrent.report.title}</h2>
+    <div>${rcCurrent.report.group} • ${rcCurrent.report.file}</div>
+    <div>সময়কাল: ${rcCurrent.filters.date_from||'শুরু'} থেকে ${rcCurrent.filters.date_to||'আজ'} • ছাপা: ${new Date().toLocaleString()}</div></div>
+    <table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>
+    ${rcCurrent.rows.map(r=>'<tr>'+cols.map(c=>`<td>${r[c]??''}</td>`).join('')+'</tr>').join('')}
+    </tbody></table>
+    ${totals?`<p style="margin-top:12px">${totals}</p>`:''}
+    <div class="sign"><span>প্রস্তুতকারক: ____________</span><span>অনুমোদন: ____________</span></div>
+    <div class="foot">${$('rcFooter').value||'Computer Generated Report'} • Mobile Dealer ERP</div>
+    <script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+function exportReportCsv(){
+  if(!rcCurrent||!rcCurrent.rows.length){toast('Export করার তথ্য নেই');return}
+  const cols=Object.keys(rcCurrent.rows[0]);
+  const csv=[cols.join(',')].concat(rcCurrent.rows.map(r=>
+    cols.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download=rcCurrent.report.file.replace('.rpt','.csv');a.click();
+}
+async function saveReportTemplate(){
+  try{await api('/api/reports-center/templates',{method:'POST',body:JSON.stringify({
+    name:rcCurrent?rcCurrent.report.title:'Standard',orientation:$('rcOrientation').value,
+    paper:'A4',footer:$('rcFooter').value})});toast('Print Template সংরক্ষিত হয়েছে')}catch(e){toast(e.message)}
+}
+async function loadApprovals(){
+  try{const d=await api('/api/approvals');
+    $('apDiscountLimit').value=d.thresholds.discount;
+    $('apExpenseLimit').value=d.thresholds.expense;
+    $('apList').innerHTML='<h3>Approval তালিকা</h3>'+table(d.approvals.map(a=>({
+      নম্বর:'#'+a.id,ধরন:a.type,বিষয়:a.title,টাকা:money(a.amount),
+      আবেদনকারী:a.requested_name||'',সময়:a.requested_at,অবস্থা:a.status,
+      কাজ:a.status==='pending'
+        ?`<button onclick="decideApproval(${a.id},'approved')">Approve</button> <button class="danger" onclick="decideApproval(${a.id},'rejected')">Reject</button>`:''
+    })));
+  }catch(e){toast(e.message)}
+}
+async function saveApprovalLimits(){
+  try{await api('/api/approvals/thresholds',{method:'POST',body:JSON.stringify({
+    discount:Number($('apDiscountLimit').value||0),expense:Number($('apExpenseLimit').value||0)})});
+    toast('Approval সীমা সংরক্ষিত হয়েছে')}catch(e){toast(e.message)}
+}
+async function decideApproval(id,decision){
+  try{await api('/api/approvals/'+id+'/decide',{method:'POST',body:JSON.stringify({decision})});
+    toast('Approval #'+id+' '+decision);loadApprovals()}catch(e){toast(e.message)}
+}
+async function loadSecurity(){
+  try{const d=await api('/api/security/status');
+    $('secStatus').innerHTML=table([{বিষয়:'2FA',অবস্থা:d.totp_enabled?'চালু ✓':'বন্ধ'},
+      {বিষয়:'Session মেয়াদ',অবস্থা:d.session_hours+' ঘণ্টা'},
+      {বিষয়:'ভুল Password Lock',অবস্থা:d.max_failed+'বারে '+d.lock_minutes+' মিনিট'},
+      {বিষয়:'বর্তমান Session',অবস্থা:d.sessions.length+'টি'}]);
+  }catch(e){toast(e.message)}
+}
+async function setup2fa(){
+  try{const d=await api('/api/security/2fa/setup',{method:'POST',body:'{}'});
+    $('secSecret').innerHTML=`<p>Secret Key: <b>${d.secret}</b></p><p class="muted">${d.note}</p>`;
+  }catch(e){toast(e.message)}
+}
+async function verify2fa(){
+  try{const d=await api('/api/security/2fa/verify',{method:'POST',
+    body:JSON.stringify({code:$('secCode').value})});toast(d.message);loadSecurity()}catch(e){toast(e.message)}
+}
+async function disable2fa(){
+  try{const d=await api('/api/security/2fa/disable',{method:'POST',
+    body:JSON.stringify({password:$('secPassword').value})});toast(d.message);loadSecurity()}catch(e){toast(e.message)}
+}
+
+
+// ---- v1.0 features ----
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
+  const b=$('installAppBtn');if(b)b.style.display='inline-block';});
+async function installApp(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;}
+  else toast('Browser Menu থেকে Add to Home Screen / Install App বেছে নিন');}
+function toggleTheme(){document.body.classList.toggle('dark');
+  localStorage.setItem('erp_theme',document.body.classList.contains('dark')?'dark':'light');}
+async function loadFeatures(){
+  try{
+    const sms=await api('/api/sms/logs');
+    $('ftSmsStatus').innerHTML='<p>'+(sms.configured?'✅ SMS Gateway সেট করা আছে':'⚠️ Gateway সেট নেই — SMS Queue-তে থাকবে')+'</p>';
+    $('ftSmsLogs').innerHTML='<h3>সাম্প্রতিক SMS</h3>'+table(sms.logs.slice(0,10).map(x=>(
+      {মোবাইল:x.mobile,অবস্থা:x.status,সময়:x.created_at,বার্তা:x.message})));
+    const gw=await api('/api/payments-gateway/requests');
+    $('ftGwList').innerHTML='<h3>Payment Request</h3>'+table(gw.slice(0,10).map(x=>(
+      {Provider:x.provider,Party:x.party||'',টাকা:money(x.amount),Reference:x.reference,অবস্থা:x.status,TrxID:x.trx_id||''})));
+    const ex=await api('/api/exchange');
+    $('ftExList').innerHTML='<h3>Exchange তালিকা</h3>'+table(ex.slice(0,10).map(x=>(
+      {তারিখ:x.date,ক্রেতা:x.party||'',Model:x.old_model,IMEI:x.old_imei,মূল্য:money(x.exchange_value)})));
+    const wc=await api('/api/warranty-claims');
+    $('ftWcList').innerHTML='<h3>Claim তালিকা</h3>'+table(wc.slice(0,10).map(x=>(
+      {IMEI:x.imei,ক্রেতা:x.party||'',Supplier:x.supplier||'',সমস্যা:x.problem,অবস্থা:x.status,
+       কাজ:`<button class="secondary" onclick="claimStatus(${x.id},'repaired')">Repaired</button> <button class="secondary" onclick="claimStatus(${x.id},'replaced')">Replaced</button> <button class="secondary" onclick="claimStatus(${x.id},'returned')">Returned</button>`})));
+    const fy=await api('/api/financial-year');
+    $('ftFyStatus').innerHTML='<p>বর্তমান বছর শুরু: '+(fy.settings.financial_year_start||'—')+
+      ' • Data Lock: '+(fy.settings.data_lock_date||'নেই')+'</p>'+table(fy.years.map(y=>(
+      {বছর:y.name,শেষ:y.end_date,অবস্থা:y.status,মুনাফা:money(y.profit)})));
+  }catch(e){toast(e.message)}
+}
+async function runMushak(){
+  try{const q=new URLSearchParams({date_from:$('ftMushakFrom').value,date_to:$('ftMushakTo').value});
+    const d=await api('/api/mushak/'+$('ftMushakForm').value+'?'+q);
+    $('ftMushakResult').innerHTML=`<h3>${d.title}</h3><p class="muted">VAT হার ${d.vat_rate}% • ${d.note}</p>`+table(d.rows.slice(0,200));
+  }catch(e){toast(e.message)}
+}
+async function saveSmsConfig(){
+  try{await api('/api/sms/config',{method:'POST',body:JSON.stringify({
+    sms_api_url:$('ftSmsUrl').value,sms_api_key:$('ftSmsKey').value,sms_sender_id:$('ftSmsSender').value})});
+    toast('SMS Gateway সংরক্ষিত');loadFeatures()}catch(e){toast(e.message)}
+}
+async function sendSms(){
+  try{const d=await api('/api/sms/send',{method:'POST',body:JSON.stringify({
+    mobile:$('ftSmsMobile').value,message:$('ftSmsMessage').value})});
+    toast('SMS '+d.status);loadFeatures()}catch(e){toast(e.message)}
+}
+async function sendDueReminders(){
+  try{const d=await api('/api/sms/due-reminders',{method:'POST',body:'{}'});
+    toast(d.count+'জনকে Reminder তৈরি হয়েছে');loadFeatures()}catch(e){toast(e.message)}
+}
+async function createGatewayRequest(){
+  try{const d=await api('/api/payments-gateway/request',{method:'POST',body:JSON.stringify({
+    provider:$('ftGwProvider').value,party_id:Number($('ftGwParty').value),
+    amount:Number($('ftGwAmount').value)})});
+    $('ftGwRef').value=d.reference;toast('Reference: '+d.reference);loadFeatures()}catch(e){toast(e.message)}
+}
+async function verifyGateway(){
+  try{await api('/api/payments-gateway/verify',{method:'POST',body:JSON.stringify({
+    reference:$('ftGwRef').value,trx_id:$('ftGwTrx').value,branch_id:1})});
+    toast('Payment Verify ও Collection হয়েছে');loadFeatures()}catch(e){toast(e.message)}
+}
+async function createExchange(){
+  try{await api('/api/exchange',{method:'POST',body:JSON.stringify({
+    party_id:Number($('ftExParty').value),old_model:$('ftExModel').value,old_imei:$('ftExImei').value,
+    old_condition:$('ftExCondition').value,exchange_value:Number($('ftExValue').value),branch_id:1})});
+    toast('Exchange সংরক্ষিত, Used Stock-এ যোগ হয়েছে');loadFeatures()}catch(e){toast(e.message)}
+}
+async function createWarrantyClaim(){
+  try{await api('/api/warranty-claims',{method:'POST',body:JSON.stringify({
+    imei:$('ftWcImei').value,party_id:Number($('ftWcParty').value),
+    supplier_id:Number($('ftWcSupplier').value),problem:$('ftWcProblem').value})});
+    toast('Warranty Claim পাঠানো হয়েছে');loadFeatures()}catch(e){toast(e.message)}
+}
+async function claimStatus(id,status){
+  try{await api('/api/warranty-claims/'+id+'/status',{method:'POST',body:JSON.stringify({status})});
+    toast('Claim '+status);loadFeatures()}catch(e){toast(e.message)}
+}
+async function showBanglaWords(){
+  try{const d=await api('/api/amount-words?amount='+$('ftWordsAmount').value);
+    $('ftWordsResult').textContent=d.bangla;}catch(e){toast(e.message)}
+}
+async function closeFinancialYear(){
+  if(!confirm('Financial Year বন্ধ করলে ওই তারিখ পর্যন্ত Data Lock হবে। নিশ্চিত?'))return;
+  try{const d=await api('/api/financial-year/close',{method:'POST',body:JSON.stringify({
+    name:$('ftFyName').value,end_date:$('ftFyEnd').value})});
+    toast('বছর বন্ধ হয়েছে, নিট মুনাফা '+money(d.net_profit));loadFeatures()}catch(e){toast(e.message)}
+}
+function downloadBackup(){
+  fetch('/api/backup',{headers:{Authorization:'Bearer '+token}}).then(r=>r.blob()).then(b=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='erp-backup.db';a.click();toast('Backup ডাউনলোড হচ্ছে');});
+}
+async function restoreBackup(){
+  const file=$('ftRestoreFile').files[0];
+  if(!file){toast('Backup ফাইল বেছে নিন');return}
+  if(!confirm('Restore করলে বর্তমান ডেটা বদলে যাবে। নিশ্চিত?'))return;
+  try{const fd=new FormData();fd.append('file',file);
+    const r=await fetch('/api/backup/restore',{method:'POST',
+      headers:{Authorization:'Bearer '+token},body:fd});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'Restore হয়নি');
+    toast(d.message);setTimeout(()=>location.reload(),1200);
+  }catch(e){toast(e.message)}
+}
+
+
+// ---- Automatic Debit/Credit preview & mapping ----
+async function voucherPreview(){
+  try{const d=await api('/api/journal/preview',{method:'POST',body:JSON.stringify({
+    type:$('pvType').value,party_id:Number($('pvParty').value),
+    account_id:Number($('pvAccount').value),total:Number($('pvTotal').value||0),
+    paid:Number($('pvPaid').value||0),discount:Number($('pvDiscount').value||0),
+    amount:Number($('pvTotal').value||0),head:$('pvHead').value})});
+    $('pvResult').innerHTML='<h3>Voucher Preview '+(d.balanced?'✅ Debit=Credit':'⚠️ মিলছে না')+'</h3>'+
+      table(d.lines.map(x=>({Code:x.code,Ledger:x.ledger,Debit:x.debit?money(x.debit):'',
+        Credit:x.credit?money(x.credit):''})))+
+      `<p><b>মোট Debit:</b> ${money(d.total_debit)} &nbsp; <b>মোট Credit:</b> ${money(d.total_credit)}</p>`;
+  }catch(e){toast(e.message)}
+}
+async function partyLedgerList(){
+  try{const d=await api('/api/journal/party-ledgers');
+    $('pvResult').innerHTML='<h3>Party Ledger ('+d.length+'টি)</h3>'+table(d.slice(0,100).map(x=>(
+      {Code:x.code,Party:x.party,ধরন:x.type,Debit:money(x.total_debit),
+       Credit:money(x.total_credit),জের:money(x.balance)})));
+  }catch(e){toast(e.message)}
+}
+let mapData=null;
+async function loadMapping(){
+  try{mapData=await api('/api/journal/mapping');
+    $('mapVatInSales').checked=mapData.vat_in_sales;
+    $('mapView').innerHTML=Object.entries(mapData.mapping).map(([k,v])=>
+      `<div class="field"><label>${k}</label><select id="map_${k}">`+
+      mapData.ledgers.map(l=>`<option value="${l.code}" ${l.code===v?'selected':''}>${l.code} — ${l.name}</option>`).join('')+
+      '</select></div>').join('');
+  }catch(e){toast(e.message)}
+}
+async function saveMapping(){
+  try{const mapping={};
+    document.querySelectorAll('[id^="map_"]').forEach(el=>{mapping[el.id.slice(4)]=el.value;});
+    await api('/api/journal/mapping',{method:'POST',body:JSON.stringify({
+      mapping,vat_in_sales:$('mapVatInSales').checked})});
+    toast('Ledger Mapping সংরক্ষিত হয়েছে');
+  }catch(e){toast(e.message)}
+}
+async function depreciationRun(){
+  try{const d=await api('/api/accounts/depreciation-run',{method:'POST',body:'{}'});
+    toast('Depreciation '+money(d.amount)+' — '+d.note);
+  }catch(e){toast(e.message)}
+}
+
+async function start(){
+  $('login').style.display='none';$('app').style.display='block';
+  const user=JSON.parse(localStorage.getItem('erp_user')||'{}');$('userInfo').textContent=(user.name||'')+' • '+(user.role||'');
+  buildMenu();
+  document.querySelector('#nav button[data-page="dashboard"]').classList.add('active');
+  initSidebar();
+  $('masterKind').innerHTML=Object.entries(masterDefs).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('');masterFields();
+  ['purDate','saleDate','colDate','payDate','ledDate','chqDate','jvDate','csDate'].forEach(id=>$(id).value=today());
+  const reports=[['sales','Sales'],['purchases','Purchase'],['stock','Stock'],['imei','IMEI'],['due','Dealer Due'],['supplier-due','Supplier Due'],
+   ['collections','Collection'],['expenses','Expense'],['cashbook','Cash/Bank Book'],['low-stock','Low Stock'],['audit','Audit Log']];
+  $('reportButtons').innerHTML=reports.map(r=>`<button class="secondary" onclick="loadReport('${r[0]}','reportView')">${r[1]}</button>`).join('');
+  $('payMonth').value=today().slice(0,7);$('tgtMonth').value=today().slice(0,7);net();renderQueue();
+  try{await refresh()}catch(e){toast('তথ্য লোড করা যায়নি: '+e.message)}
+}
+if(localStorage.getItem('erp_theme')==='dark')document.body.classList.add('dark');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
+if(token)start();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+real-data/
+.env
+*.db
+*.sqlite
+postgres_dump.sql
