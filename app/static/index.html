@@ -124,7 +124,7 @@ body.dark .muted{color:#94a3b8}
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP</div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.3.1</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -1806,7 +1806,7 @@ async function downloadBackup(){
   }catch(e){toast(e.message)}}
 
 // ---- Sidebar auto-hide + grouped menu ----
-let sidebarPinned=localStorage.getItem('erp_sidebar_pin')==='1';
+let sidebarPinned=localStorage.getItem('erp_sidebar_pin')!=='0';
 let sidebarTimer=null;
 const menuGroups=[
  ['প্রধান',[['dashboard','🏠','Dashboard'],['master','🗂️','Master Data']]],
@@ -2213,6 +2213,8 @@ async function start(){
   try{await refresh()}catch(e){toast('তথ্য লোড করা যায়নি: '+e.message)}
 }
 if(localStorage.getItem('erp_theme')==='dark')document.body.classList.add('dark');
+window.addEventListener('unhandledrejection',e=>{try{toast(e.reason&&e.reason.message?e.reason.message:String(e.reason))}catch(_){}});
+window.addEventListener('error',e=>{try{if(e.message)toast(e.message)}catch(_){}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
 if(token)start();
 </script>
