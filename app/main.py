@@ -32,7 +32,7 @@ DB_PATH = Path(os.environ.get("ERP_DB", BASE / "data" / "erp.db"))
 STATIC = Path(__file__).resolve().parent / "static"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="Mobile Dealer ERP", version="1.6.1")
+app = FastAPI(title="Mobile Dealer ERP", version="1.7.0")
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()

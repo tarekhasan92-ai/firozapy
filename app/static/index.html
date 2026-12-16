@@ -147,11 +147,15 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
 .module-col button:hover,.tools-list button:hover{background:#bbf7d0}
 .tools-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 @media(max-width:720px){.module-cols{grid-template-columns:1fr}.topmenu button{flex:1 1 30%;font-size:14px}}
+
+.page-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.page-tabs button{background:#dbe7dd;color:#0b3d22;border:1px solid #b9d4c2;border-radius:10px;padding:10px 18px;font-weight:800}
+.page-tabs button.on{background:#0b6b3a;color:#fff}
 </style>
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.6.1</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.7.0</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -192,6 +196,15 @@ a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:
   </div></div>
 <section id="page-dashboard" class="page active">
     <div class="grid" id="dashCards"></div>
+    <div class="card" style="margin-top:16px"><h2>⚡ দ্রুত কাজ</h2>
+      <div class="row">
+      <button onclick="dashGo('sale','Sales / POS')">🧾 + নতুন বিক্রয়</button>
+      <button class="secondary" onclick="dashGo('money','Collection ও খরচ')">💵 + আদায়</button>
+      <button class="secondary" onclick="dashGo('purchase','Purchase')">🛒 + ক্রয়</button>
+      <button class="secondary" onclick="dashGo('ledger','Daily Ledger')">📒 আজকের খাতা</button>
+      <button class="secondary" onclick="dashGo('products','প্রোডাক্ট তালিকা')">📦 প্রোডাক্ট</button>
+      <button class="secondary" onclick="dashGo('reportcenter','Report Center (324)')">🖨️ Report</button>
+      </div></div>
     <div class="two" style="margin-top:16px">
       <div class="card"><h2>Brand অনুযায়ী স্টক</h2><div id="brandStock"></div></div>
       <div class="card"><h2>Cash / Bank / Mobile Banking</h2><div id="accountBalances"></div></div>
@@ -1155,6 +1168,37 @@ function moduleGo(page,heading){
     sync:'Offline Sync',settings:'Settings'};
   dashGo(page,titles[page]||page,null,heading||null);
 }
+
+
+// ---- Idea 2: Tab pages (Entry | List | Report | Settings) ----
+const TAB_PAGES=['sale','purchase','money','accounts','more','advanced','detail','features','master','stock'];
+function classifyCard(h){
+  const t=(h||'').toLowerCase();
+  if(/report|তালিকা|list|balance|trial|profit|ageing|বিশ্লেষণ|history|ইতিহাস|graph|overview/.test(t))return 'report';
+  if(/settings|সেটিং|options|config|mapping|threshold|সীমা|নিরাপত্তা|security|registration|company install/.test(t))return 'settings';
+  if(/entry|নতুন|যোগ|create|invoice|collection|expense|payment|contra|journal|transfer|return|order|quotation|price|target|job|cheque|asset|budget|claim|emi|reconcil|attendance|payroll|employee|master|import|backup|preview/.test(t))return 'entry';
+  return 'entry';
+}
+function tabifyPage(pageId){
+  const sec=$('page-'+pageId);if(!sec||sec.dataset.tabified)return;
+  const cards=[...sec.querySelectorAll('.card')].filter(c=>!c.closest('.scan-modal'));
+  if(cards.length<3)return;
+  sec.dataset.tabified='1';
+  cards.forEach(c=>{const h=c.querySelector('h2');c.dataset.tab=classifyCard(h?h.textContent:'')});
+  const tabs=[['all','সব'],['entry','📝 Entry'],['report','📊 তালিকা / Report'],['settings','⚙️ Settings']];
+  const bar=document.createElement('div');bar.className='page-tabs';
+  bar.innerHTML=tabs.map(([k,label],i)=>`<button class="${i===0?'on':''}" onclick="setPageTab('${pageId}','${k}',this)">${label}</button>`).join('');
+  sec.insertBefore(bar,sec.firstChild);
+}
+function setPageTab(pageId,tab,btn){
+  const sec=$('page-'+pageId);
+  sec.querySelectorAll('.page-tabs button').forEach(b=>b.classList.toggle('on',b===btn));
+  sec.querySelectorAll('.card[data-tab]').forEach(c=>{
+    c.style.display=(tab==='all'||c.dataset.tab===tab)?'':'none';
+  });
+}
+const _showPage2=showPage;
+showPage=function(id,title){_showPage2(id,title);if(TAB_PAGES.includes(id))setTimeout(()=>tabifyPage(id),60);};
 
 // ---- Drilldown (360°) ----
 let drillStack=[],drillCurrent=null;
