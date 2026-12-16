@@ -120,11 +120,12 @@ body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#e5
 body.dark .sidebar{background:#020617}body.dark .topbar{background:#1e293b;color:#e5e7eb}
 body.dark table th{background:#334155;color:#fff}body.dark table td{border-color:#334155}
 body.dark .muted{color:#94a3b8}
+a.drill-link{color:inherit!important;text-decoration:none!important;font-weight:600;cursor:pointer}a.drill-link:hover{color:#0b6b3a!important}
 </style>
 </head>
 <body>
 <div id="login"><div class="card login-card">
-  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.2</span></div>
+  <div class="brand">Mobile Dealer ERP <span style="font-size:11px;opacity:.8">v1.4.3</span></div>
   <p class="muted">ধাপ ১ MVP — Offline ও Online সাপোর্ট</p>
   <div class="field"><label>Username</label><input id="username" value="admin" autocomplete="username"></div>
   <div class="field"><label>Password</label><input id="password" type="password" value="admin123" autocomplete="current-password"></div>
@@ -665,25 +666,37 @@ body.dark .muted{color:#94a3b8}
   </section>
 
   <section id="page-reportcenter" class="page">
-    <div class="card"><h2>Report Center — Troyee-এর ৩২৪টি Report</h2>
-      <p class="muted">Group অনুযায়ী সব Report, তারিখ/Branch/Party/Search Filter, মোট যোগফল, A4 Portrait/Landscape ছাপার নকশা, Company Header ও Footerসহ Print, CSV Export।</p>
-      <div class="three">
-        <div class="field"><label>Report খুঁজুন</label><input id="rcSearch" placeholder="যেমন: Balance Sheet, Stock, Sales" oninput="filterReportCatalog()"></div>
+    <div class="card rc-hero">
+      <div class="rc-hero-text"><h2>🖨️ Report Center</h2>
+      <p>Troyee-এর <b>৩২৪টি Report</b> Group অনুযায়ী সাজানো। Group খুলুন, Report বেছে নিন — ফলাফল আলাদা Window-তে খুলবে, Print ও CSV করা যাবে।</p></div>
+      <div class="rc-hero-stat"><div class="stat" id="rcTotalStat">324</div><div>মোট Report</div></div>
+    </div>
+    <div class="card">
+      <h2>🔍 খুঁজুন ও Filter করুন</h2>
+      <div class="rc-search-row">
+        <div class="field rc-search-main"><label>Report-এর নাম লিখুন</label>
+          <input id="rcSearch" placeholder="যেমন: Balance Sheet, Stock, Sales, Due…" oninput="filterReportCatalog()"></div>
+        <div class="field"><label>Report Group</label>
+          <select id="rcGroup" onchange="filterReportCatalog()"><option value="">সব Group</option></select></div>
+      </div>
+      <details class="rc-advanced"><summary>⚙️ আরও Filter (তারিখ, Branch, Party, ছাপার ধরন)</summary>
+      <div class="three" style="margin-top:12px">
         <div class="field"><label>তারিখ থেকে</label><input id="rcFrom" type="date"></div>
         <div class="field"><label>তারিখ পর্যন্ত</label><input id="rcTo" type="date"></div>
         <div class="field"><label>Branch/Shop</label><select id="rcBranch"><option value="0">সব Branch</option></select></div>
         <div class="field"><label>Party</label><select id="rcParty"><option value="0">সব Party</option></select></div>
-        <div class="field"><label>Report Group</label><select id="rcGroup" onchange="filterReportCatalog()"><option value="">সব Group</option></select></div>
         <div class="field"><label>তথ্য Search</label><input id="rcDataSearch" placeholder="নাম / IMEI / Ledger"></div>
         <div class="field"><label>ছাপার ধরন</label><select id="rcOrientation">
           <option value="portrait">A4 Portrait (লম্বা)</option>
           <option value="landscape">A4 Landscape (চওড়া)</option></select></div>
         <div class="field"><label>Footer লেখা</label><input id="rcFooter" placeholder="যেমন: Computer Generated Report"></div>
-      </div>
-      <div class="row" style="margin:10px 0">
+      </div></details>
+      <div class="rc-toolbar">
+        <span class="muted" id="rcCount"></span>
+        <span class="row">
         <button class="secondary" onclick="rcExpandAll(true)">⊞ সব Group খুলুন</button>
-        <button class="secondary" onclick="rcExpandAll(false)">⊟ সব Group বন্ধ করুন</button>
-        <span class="muted" id="rcCount"></span></div>
+        <button class="secondary" onclick="rcExpandAll(false)">⊟ সব Group বন্ধ করুন</button></span>
+      </div>
       <div id="rcCatalog"></div>
     </div>
     <div class="scan-modal" id="rcResultCard"><div class="scan-box" style="max-width:1000px;width:97vw;max-height:94vh;overflow:auto;text-align:left"><h2 id="rcTitle">Report ফলাফল</h2>
@@ -995,7 +1008,7 @@ showPage=function(id,title){_showPage(id,title);setTimeout(initCollapsible,50);}
 
 // ---- Drilldown (360°) ----
 let drillStack=[],drillCurrent=null;
-function drillLink(label,fn){return `<a href="#" class="drill-link" onclick="event.preventDefault();${fn}">${label} 🔍</a>`}
+function drillLink(label,fn){return `<a href="#" class="drill-link" onclick="event.preventDefault();${fn}">${label}</a>`}
 function drillNav(selfFn,push){
   if(push&&$('drillModal').style.display==='grid'&&drillCurrent)drillStack.push(drillCurrent);
   drillCurrent=selfFn;}
